@@ -154,10 +154,29 @@ a { color: inherit; }
   min-height: 100svh;
   display: flex;
   align-items: center;
-  padding: clamp(6rem, 12vh, 8rem) 0 clamp(10rem, 18vw, 13rem); /* bottom: room for the timeline strip */
+  padding: clamp(6rem, 12vh, 8rem) 0 clamp(24rem, 33vw, 28rem); /* bottom: room for the timeline strip */
   background: var(--bg);
   overflow: clip;
 }
+
+/* Log in: a quiet pill in the hero's top right corner. It leaves the page for the app, so it has no look of a main button. */
+.vl-login {
+  position: absolute;
+  top: clamp(0.75rem, 1.4vw, 1.25rem);
+  right: clamp(1rem, 3vw, 2.5rem);
+  z-index: 5;
+  padding: 0.65em 1.5em;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border-radius: 100em;
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--fg);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.vl-login:hover { background: var(--fg); color: #fff; }
 
 /* Faint "+" marks on a 56px grid. A radial mask (not a background gradient —
    the marks themselves stay flat) fades them out toward the screen edges. */
@@ -180,12 +199,20 @@ a { color: inherit; }
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  /* thin vertical column lines, like a layout grid (user, 22 Oct: replaces the + marks and the glow) */
-  /* a plain dot grid (user, 22 Oct: "more simple pattern") */
-  background: radial-gradient(circle, rgba(10, 10, 10, 0.16) 1.2px, transparent 1.6px) center top / 28px 28px repeat;
-  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, transparent 18%, #000 55%);
-          mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, transparent 18%, #000 55%);
+  /* soft glass haze: grey fading to white, two pale white glows drifting slowly, no red (the owner picked "A" from the previews, 2026-12-21) */
+  background:
+    radial-gradient(34% 40% at 34% 42%, rgba(255, 255, 255, 0.95), transparent 70%),
+    radial-gradient(26% 34% at 64% 46%, rgba(255, 255, 255, 0.8), transparent 70%),
+    linear-gradient(#e9e9e8, #f7f7f5 70%);
+  background-size: 130% 130%, 130% 130%, 100% 100%;
+  background-repeat: no-repeat;
+  animation: vl-haze 22s ease-in-out infinite alternate;
 }
+@keyframes vl-haze {
+  from { background-position: 0% 0%, 100% 20%, 0 0; }
+  to   { background-position: 60% 25%, 40% 70%, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .vl-hero-pattern { animation: none; } }
 
 /* Editing-timeline panel near the bottom of the hero. A 2-column grid: track
    icons on the left, lanes on the right (ruler, video, text, audio). Each
@@ -193,7 +220,9 @@ a { color: inherit; }
    loop length in buildHeroTimeline(), so every lane scrolls at the same
    speed and the -50% loop is seamless. Flat fills only, no gradients. */
 .vl-hero-timeline {
-  --tl-head: 2.6rem;
+  /* Copied from the real editor's timeline: same toolbar, ruler, lanes (overlay, zoom, captions), picture with its sound underneath,
+     a grip and a "+" left of each lane. Colours are the website's: white and red. */
+  --tl-head: 3.1rem;
   position: absolute;
   left: 50%;
   bottom: clamp(1.25rem, 3vw, 2.25rem);
@@ -202,98 +231,156 @@ a { color: inherit; }
   z-index: 0;
   display: grid;
   grid-template-columns: var(--tl-head) 1fr;
-  grid-template-rows: 1rem 2.8rem 1.3rem 1.9rem;
-  gap: 0.35rem 0;
-  padding: 0.6rem 0.6rem 0.75rem 0;
+  grid-template-rows: 3.3rem 1.7rem 1.9rem 1.9rem 6.4rem;
+  gap: 0.55rem 0;
+  padding: 0 0.9rem 1rem 0;
   background: #fff;
-  border: var(--line-w) solid var(--line);
-  border-radius: 1.1rem;
+  border-radius: 1.2rem;
   overflow: hidden;
   pointer-events: none;
+  font-family: 'Roboto', 'Inter', 'Segoe UI', system-ui, sans-serif;
 }
+
+/* the toolbar, as in the editor (sizes are the editor's own) */
+.vl-tl-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 8px 20px;
+  color: #cfcfcf;
+  font-size: 13px;
+  letter-spacing: -0.011em;
+}
+.vl-tl-bar svg { display: block; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.vl-tl-len { display: flex; align-items: baseline; gap: 7px; margin-right: 12px; font-size: 12px; font-variant-numeric: tabular-nums; color: #8a8780; }
+.vl-tl-len b { color: var(--red); font-size: 13px; font-weight: 700; }
+.vl-tl-hist { display: flex; gap: 4px; margin-right: 6px; }
+.vl-tl-hist i { display: grid; place-items: center; width: 34px; height: 30px; border-radius: 8px; color: #b9b6ae; }
+.vl-tl-hist svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.vl-tl-zoom { display: flex; align-items: center; height: 34px; margin-right: 8px; }
+.vl-tl-zoom i { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; color: #4a4a4e; }
+.vl-tl-zoom i svg { width: 20px; height: 20px; stroke-width: 1.6; }
+.vl-tl-bar-slider { position: relative; width: 170px; height: 3px; margin: 0 4px; border-radius: 3px; background: #e2e0da; }
+.vl-tl-bar-slider::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 33%; border-radius: 3px; background: var(--fg); }
+.vl-tl-bar-slider::after { content: ''; position: absolute; left: 33%; top: 50%; width: 4px; height: 16px; translate: -50% -50%; border-radius: 2px; background: var(--fg); }
+.vl-tl-speed { margin-left: auto; min-width: 44px; padding: 0 6px; text-align: center; line-height: 30px; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.vl-tl-watch { display: grid; place-items: center; width: 34px; height: 30px; margin-right: 6px; color: var(--fg); }
+.vl-tl-watch svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.vl-tl-view { display: flex; align-items: center; gap: 3px; height: 32px; padding: 3px; border-radius: 8px; background: rgba(10, 10, 10, 0.045); font-weight: 500; letter-spacing: 0.01em; }
+.vl-tl-view b, .vl-tl-view span { display: flex; align-items: center; justify-content: center; min-width: 58px; height: 26px; padding: 0 14px; border-radius: 5px; line-height: 13px; }
+.vl-tl-view b { background: rgba(10, 10, 10, 0.09); color: var(--fg); font-weight: 500; }
+.vl-tl-view span { color: #8a8780; }
+
+/* left of each lane: a grip and a "+" button, as in the editor */
 .vl-tl-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--fg-faint);
+  justify-content: flex-end;
+  gap: 4px;
+  padding-right: 0.5rem;
 }
-.vl-tl-head svg { width: 1rem; height: 1rem; }
+.vl-tl-grip {
+  width: 0.4rem;
+  height: 0.8rem;
+  background: radial-gradient(circle, #b9b6ae 0.75px, transparent 1px) 0 0 / 0.2rem 0.267rem;
+}
+.vl-tl-plus {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 6px;
+  background: #efeee9;
+  color: #3a3a3a;
+}
+.vl-tl-plus svg { width: 0.8rem; height: 0.8rem; }
+
 .vl-tl-lane {
   position: relative;
   overflow: hidden;
-  border-radius: 0.45rem;
+  border-radius: 6px;
+  background: #f3f2ee;
 }
+.vl-tl-lane--ruler, .vl-tl-lane--clip { background: none; border-radius: 0; }
 .vl-tl-track {
+  position: relative;
   display: flex;
   height: 100%;
   width: max-content;
   animation: vl-tl-scroll 60s linear infinite;
 }
 .vl-tl-ruler {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16'%3E%3Cpath d='M0.5 16V6M16.5 16v-4M32.5 16V9M48.5 16v-4' stroke='%230a0a0a' stroke-opacity='0.28'/%3E%3C/svg%3E") left bottom / 4rem 100% repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='28'%3E%3Cpath d='M0.5 28v-5M16.5 28v-5M32.5 28v-8M48.5 28v-5' stroke='%230a0a0a' stroke-opacity='0.3'/%3E%3C/svg%3E") left bottom / 4rem 100% repeat-x;
+}
+/* time labels on the ruler: a tall tick with the time to its right (placed by buildHeroTimeline) */
+.vl-tl-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 0.5rem;
+  border-left: 1px solid rgba(10, 10, 10, 0.3);
+  color: #6f6c65;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.7rem;
 }
 .vl-tl-clip {
   flex: none;
   height: 100%;
-  border-radius: 0.45rem;
+  border-radius: 6px;
 }
 .vl-tl-gap { flex: none; }
 
-/* Video: film-strip of a creator photo, repeated frame after frame. */
+/* chips in the three lanes: overlay (grey), zoom (orange), captions (purple), as in the editor */
+.vl-tl-track[data-kind="overlay"] .vl-tl-clip,
+.vl-tl-track[data-kind="zoom"] .vl-tl-clip,
+.vl-tl-track[data-kind="caps"] .vl-tl-clip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+}
+.vl-tl-clip svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vl-tl-track[data-kind="overlay"] .vl-tl-clip { background: #e3e1da; color: #3a3a3a; }
+.vl-tl-track[data-kind="zoom"] .vl-tl-clip { background: #e3e1da; color: #3a3a3a; }
+.vl-tl-track[data-kind="caps"] .vl-tl-clip { background: #e3e1da; color: #3a3a3a; justify-content: center; padding: 0 4px; }
+
+/* the clip: its picture on top, its sound under it (5px apart), like the editor */
 .vl-tl-track[data-kind="video"] .vl-tl-clip {
-  position: relative;
-  background-color: var(--bg-panel-2);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-radius: 0;
+}
+.vl-tl-pic {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 6px;
+  background-color: rgba(10, 10, 10, 0.07);
   background-size: auto 100%;
   background-repeat: repeat-x;
-  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.12);
 }
-/* "Selected" clip, like clicking one in an editor: red outline + handles. */
-.vl-tl-track[data-kind="video"] .vl-tl-clip.is-selected {
-  box-shadow: inset 0 0 0 2px var(--red);
-}
-.vl-tl-clip.is-selected::before,
-.vl-tl-clip.is-selected::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 0.45rem;
-  background: var(--red);
-}
-.vl-tl-clip.is-selected::before { left: 0;  border-radius: 0.45rem 0 0 0.45rem; }
-.vl-tl-clip.is-selected::after  { right: 0; border-radius: 0 0.45rem 0.45rem 0; }
-
-/* Text overlays: dark pills with a short white "line of text" mark. */
-.vl-tl-track[data-kind="text"] .vl-tl-clip {
-  position: relative;
-  background: var(--fg);
-  border-radius: 100em;
-}
-.vl-tl-track[data-kind="text"] .vl-tl-clip::after {
-  content: '';
-  position: absolute;
-  left: 0.6rem;
-  top: 50%;
-  width: 45%;
-  max-width: 3rem;
-  height: 2px;
-  translate: 0 -50%;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.7);
-}
-.vl-tl-track[data-kind="text"] .vl-tl-clip.is-red { background: var(--red); }
-
-/* Audio: light red clip with a waveform. */
-.vl-tl-track[data-kind="audio"] .vl-tl-clip {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20'%3E%3Cg fill='%23b91616' fill-opacity='0.55'%3E%3Crect x='1' y='7.0' width='2' height='6' rx='1'/%3E%3Crect x='5' y='4.0' width='2' height='12' rx='1'/%3E%3Crect x='9' y='6.0' width='2' height='8' rx='1'/%3E%3Crect x='13' y='2.0' width='2' height='16' rx='1'/%3E%3Crect x='17' y='5.0' width='2' height='10' rx='1'/%3E%3Crect x='21' y='3.0' width='2' height='14' rx='1'/%3E%3Crect x='25' y='7.5' width='2' height='5' rx='1'/%3E%3Crect x='29' y='4.5' width='2' height='11' rx='1'/%3E%3Crect x='33' y='1.5' width='2' height='17' rx='1'/%3E%3Crect x='37' y='5.5' width='2' height='9' rx='1'/%3E%3Crect x='41' y='3.5' width='2' height='13' rx='1'/%3E%3Crect x='45' y='6.5' width='2' height='7' rx='1'/%3E%3C/g%3E%3C/svg%3E") left center / auto 80% repeat-x, rgba(185, 22, 22, 0.1);
+/* the sound: a block with ONE filled shape rising from the bottom (the editor's waveform), no bars */
+.vl-tl-snd {
+  flex: none;
+  height: 1.9rem;
+  border-radius: 6px;
+  background-color: rgba(10, 10, 10, 0.07);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
-/* Fixed playhead — red line across the lanes with a handle in the ruler. */
+/* Fixed playhead: a red line across the lanes with a pointer at the top, like the editor's. */
 .vl-tl-playhead {
   position: absolute;
-  top: 0.35rem;
+  top: 3.85rem;
   bottom: 0;
-  left: calc(var(--tl-head) + (100% - var(--tl-head)) * 0.42);
+  left: calc(var(--tl-head) + (100% - var(--tl-head)) * 0.3);
   width: 2px;
   margin-left: -1px;
   background: var(--red);
@@ -304,11 +391,11 @@ a { color: inherit; }
   position: absolute;
   top: 0;
   left: 50%;
-  width: 0.75rem;
-  height: 0.9rem;
+  width: 0.9rem;
+  height: 0.75rem;
   translate: -50% 0;
-  border-radius: 0.2rem 0.2rem 0.4rem 0.4rem;
   background: var(--red);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
 @keyframes vl-tl-scroll {
@@ -348,8 +435,8 @@ a { color: inherit; }
 /* on wide screens the cards stay near the headline instead of drifting to the far edges */
 .vl-hero-card--1 { --rot: -8deg; top: 12%;    left: max(5%, calc(50% - 54rem));  }
 .vl-hero-card--2 { --rot:  7deg; top: 10%;    right: max(6%, calc(50% - 54rem)); animation-delay: -1.5s; }
-.vl-hero-card--3 { --rot:  6deg; bottom: 30%; left: max(10%, calc(50% - 49rem)); animation-delay: -3s; }
-.vl-hero-card--4 { --rot: -6deg; bottom: 28%; right: max(9%, calc(50% - 50rem)); animation-delay: -4.5s; }
+.vl-hero-card--3 { --rot:  6deg; bottom: 46%; left: max(10%, calc(50% - 49rem)); animation-delay: -3s; }
+.vl-hero-card--4 { --rot: -6deg; bottom: 44%; right: max(9%, calc(50% - 50rem)); animation-delay: -4.5s; }
 
 @keyframes vl-hero-float {
   0%, 100% { translate: 0 0; }
@@ -470,16 +557,19 @@ a { color: inherit; }
 @media (max-width: 767px) {
   .home-hero { min-height: 92svh; padding-top: 9rem; padding-bottom: 10rem; }
   .vl-hero-timeline {
-    --tl-head: 2rem;
-    grid-template-rows: 0.8rem 2.1rem 1rem 1.4rem;
-    gap: 0.25rem 0;
-    padding: 0.45rem 0.45rem 0.55rem 0;
+    --tl-head: 2.4rem;
+    grid-template-rows: 0 1.1rem 1.2rem 1.2rem 3.4rem;
+    gap: 0.3rem 0;
+    padding: 0.45rem 0.5rem 0.55rem 0;
     border-radius: 0.9rem;
   }
-  .vl-tl-head svg { width: 0.85rem; height: 0.85rem; }
+  .vl-tl-bar { display: none; }
+  .vl-tl-playhead { top: 0.45rem; }
+  .vl-tl-plus { width: 1.1rem; height: 1.1rem; }
+  .vl-tl-snd { height: 1.1rem; }
   .vl-hero-card { width: 4.6rem; padding: 0.25rem; border-radius: 0.8rem; }
   .vl-hero-card img { border-radius: 0.55rem; }
-  .vl-hero-card--2 { top: 1.75rem; right: -0.5rem; }
+  .vl-hero-card--2 { top: 4.25rem; right: -0.5rem; }      /* lower than the Log in button */
   .vl-hero-card--3 { top: 2.25rem; bottom: auto; left: -0.5rem; --rot: -7deg; }
   .vl-hero-card--1, .vl-hero-card--4 { display: none; }
   .vl-hero-heading { font-size: clamp(2.3rem, 10.5vw, 3.6rem); }

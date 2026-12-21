@@ -1966,27 +1966,50 @@ function initNavScroll() {
 }
 
 // ─── Hero timeline panel: fill each lane with clips ──────────────────────────
-// Fixed, hand-tuned widths (in rem) rather than random, so the panel looks the
-// same on every load. A negative number is an empty gap. Every lane is padded
-// to the same LOOP length (a multiple of the 4rem ruler tile) and written
-// twice, so all lanes scroll at one speed and the CSS -50% loop is seamless.
+// Copied from the real editor's timeline: three lanes (overlay, zoom, captions), then the clip with its picture on top and its sound
+// under it. Fixed, hand-tuned widths (in rem) rather than random, so the panel looks the same on every load. A negative number is an
+// empty gap. Every lane is padded to the same LOOP length (a multiple of the 4rem ruler tile) and written twice, so all lanes scroll
+// at one speed and the CSS -50% loop is seamless.
 function buildHeroTimeline() {
   const timeline = document.querySelector('.vl-hero-timeline');
   if (!timeline) return;
 
-  const CLIP_GAP = 0.3; // rem between neighbouring clips
+  const CLIP_GAP = 0.3; // rem between neighbouring video clips
   const PATTERNS = {
-    video: [9, 5.5, 12, 7, 4.5, 10, 6.5, 14, 8, 5, 11],
-    text:  [-3, 5, -7, 7.5, -4, 4, -9, 6, -6, 5, -8],
-    audio: [24, 13, -2, 19, 27, -3, 17],
+    overlay: [-5, 9, -16, 7, -11, 10, -8],
+    zoom:    [-14, 7, -12, 6, -10, 8, -9],
+    caps:    [-3, 3.6, 3.2, 3.8, 3.4, -8, 3.2, 3.6, 3.4, -5, 3.8, 3.2, 3.6, 3.4, -9, 3.4, 3.8, -6],
+    video:   [9, 5.5, 12, 7, 4.5, 10, 6.5, 14, 8, 5, 11],
   };
-  const SELECTED = 2;   // video clip shown "selected"
-  const RED_TEXT = [3]; // text clips filled red
+  const WORDS = ['i', 'wo', 'mone', 'was', 'so', 'good', 'try', 'it', 'now', 'link', 'in', 'bio', 'for', 'you', 'real', 'quick', 'deal', 'love'];
+  const ICON = {
+    overlay: '<svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="2"/><circle cx="6" cy="7" r="1"/><path d="m3 12 3.5-3 2.5 2 2-1.5 2 2"/></svg>',
+    zoom: '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3M5 7h4M7 5v4"/></svg>',
+  };
+  const LABEL = { overlay: 'Image', zoom: 'Zoom in' };
 
   const photos = (window.VLANCE_CLIENTS || []).map(c => encodeClientPhoto(c.photo));
 
-  const lengthOf = p => p.reduce((sum, w) => sum + Math.abs(w) + (w > 0 ? CLIP_GAP : 0), 0);
-  const longest = Math.max(...Object.values(PATTERNS).map(lengthOf));
+  // the sound: ONE filled shape rising from the bottom edge, speech in bursts with quiet between (a seeded shape, the same on every load)
+  const waveUri = (seed, wide) => {
+    const n = Math.max(24, Math.round(wide * 6));
+    let r = seed * 9301 + 49297;
+    const rand = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    let d = 'M0 20';
+    let burst = 0.6;
+    for (let i = 0; i <= n; i++) {
+      if (i % 7 === 0) burst = 0.15 + rand() * 0.85;
+      const peak = Math.min(1, burst * (0.45 + rand() * 0.75));
+      d += ` L${i} ${(20 - 1 - Math.pow(peak, 0.8) * 16).toFixed(1)}`;
+    }
+    d += ` L${n} 20 Z`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${n} 20' preserveAspectRatio='none'><path d='${d}' fill='%23767470' fill-opacity='0.75'/></svg>`;
+    return `url("data:image/svg+xml,${svg.replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+  };
+
+  const gapAfter = kind => (kind === 'caps' ? 0.2 : CLIP_GAP);
+  const lengthOf = (p, kind) => p.reduce((sum, w) => sum + Math.abs(w) + (w > 0 ? gapAfter(kind) : 0), 0);
+  const longest = Math.max(...Object.entries(PATTERNS).map(([k, p]) => lengthOf(p, k)));
   const LOOP = Math.ceil(longest / 4) * 4;
 
   const gap = w => {
@@ -2002,6 +2025,7 @@ function buildHeroTimeline() {
     if (!pattern) return;
     const frag = document.createDocumentFragment();
     let photo = 5; // start a few faces in, away from the hero cards' faces
+    let word = 0;
 
     for (let copy = 0; copy < 2; copy++) {
       pattern.forEach((w, i) => {
@@ -2010,20 +2034,39 @@ function buildHeroTimeline() {
         clip.className = 'vl-tl-clip';
         clip.style.width = w + 'rem';
         if (kind === 'video') {
-          if (photos.length) clip.style.backgroundImage = `url("${photos[photo++ % photos.length]}")`;
-          if (i === SELECTED) clip.classList.add('is-selected');
+          const pic = document.createElement('i');
+          pic.className = 'vl-tl-pic';
+          if (photos.length) pic.style.backgroundImage = `url("${photos[photo++ % photos.length]}")`;
+          const snd = document.createElement('i');
+          snd.className = 'vl-tl-snd';
+          snd.style.backgroundImage = waveUri(i + 3, w);
+          clip.append(pic, snd);
+        } else if (kind === 'caps') {
+          clip.textContent = WORDS[word++ % WORDS.length];
+        } else {
+          clip.innerHTML = ICON[kind] + '<span>' + LABEL[kind] + '</span>';
         }
-        if (kind === 'text' && RED_TEXT.includes(i)) clip.classList.add('is-red');
         frag.appendChild(clip);
-        frag.appendChild(gap(CLIP_GAP));
+        frag.appendChild(gap(gapAfter(kind)));
       });
-      frag.appendChild(gap(LOOP - lengthOf(pattern)));
+      frag.appendChild(gap(LOOP - lengthOf(pattern, kind)));
     }
     track.appendChild(frag);
   });
 
   const ruler = timeline.querySelector('.vl-tl-ruler');
-  if (ruler) ruler.style.width = LOOP * 2 + 'rem';
+  if (ruler) {
+    ruler.style.width = LOOP * 2 + 'rem';
+    // time labels (00:02, 00:04 ...) like the real ruler; they repeat every LOOP so the scroll loop has no jump
+    const n = Math.max(1, Math.round(LOOP / 8)), step = LOOP / n;
+    for (let i = 0; i < n * 2; i++) {
+      const mark = document.createElement('span');
+      mark.className = 'vl-tl-mark';
+      mark.style.left = (i * step) + 'rem';
+      mark.textContent = '00:' + String(((i % n) + 1) * 2).padStart(2, '0');
+      ruler.appendChild(mark);
+    }
+  }
 }
 
 // ─── Hero entrance: headline lines → copy/CTA/badge, then the
