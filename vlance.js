@@ -1,27 +1,64 @@
 /* ─── Vlance — main JS ─── */
 
-// ─── Nav toggle ───────────────────────────────────────────────────────────────
-const navEl   = document.getElementById('nav');
-const toggles = document.querySelectorAll('[data-nav-toggle]');
-
-toggles.forEach(el => {
-  el.addEventListener('click', () => {
-    const action = el.getAttribute('data-nav-toggle');
-    if (action === 'toggle') {
-      const isOpen = navEl.getAttribute('data-nav-status') === 'active';
-      navEl.setAttribute('data-nav-status', isOpen ? 'not-active' : 'active');
-    } else if (action === 'close') {
-      navEl.setAttribute('data-nav-status', 'not-active');
+// Reveal the floating navigation only after the entire hero has scrolled away.
+const siteMenu = document.querySelector('.vl-menu');
+const siteHero = document.querySelector('.home-hero');
+if (siteMenu && siteHero) {
+  const toggle = siteMenu.querySelector('.vl-menu-toggle');
+  const links = siteMenu.querySelector('.vl-menu-links');
+  const sections = [...links.querySelectorAll('a')].map(link => ({
+    link, section: document.querySelector(link.hash)
+  }));
+  const closeMenu = () => {
+    if (toggle.getAttribute('aria-expanded') === 'true') toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', () => {
+    toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('click', event => {
+    if (!siteMenu.contains(event.target) || event.target.closest('a')) closeMenu();
+  });
+  siteMenu.addEventListener('focusout', event => {
+    if (event.relatedTarget && !siteMenu.contains(event.relatedTarget)) closeMenu();
+  });
+  siteMenu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      closeMenu();
+      toggle.focus();
     }
   });
-});
 
-// Close nav on anchor link click
-document.querySelectorAll('[data-nav-close]').forEach(el => {
-  el.addEventListener('click', () => {
-    navEl.setAttribute('data-nav-status', 'not-active');
-  });
-});
+  // Slide one highlight between links without moving the labels.
+  for (const { link } of sections) {
+    const highlight = () => {
+      links.style.setProperty('--pill-x', link.offsetLeft + 'px');
+      links.style.setProperty('--pill-width', link.offsetWidth + 'px');
+    };
+    link.addEventListener('pointerenter', highlight);
+    link.addEventListener('focus', highlight);
+  }
+
+  let current;
+  function markSection() {
+    if (siteMenu.hidden) return;
+    const line = Math.max(100, window.innerHeight * 0.28);
+    const active = sections.find(({ section }) => {
+      const rect = section.getBoundingClientRect();
+      return rect.top <= line && rect.bottom > line;
+    });
+    if (current === active) return;
+    current?.link.removeAttribute('aria-current');
+    active?.link.setAttribute('aria-current', 'location');
+    current = active;
+  }
+  window.addEventListener('scroll', markSection, { passive: true });
+  window.addEventListener('resize', markSection);
+  new IntersectionObserver(([entry]) => {
+    siteMenu.hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
+    if (siteMenu.hidden) closeMenu();
+    else markSection();
+  }, { rootMargin: '-2px 0px 0px' }).observe(siteHero);      // 2px of slack: "How it works" stops exactly where the hero ends
+}
 
 // ─── Smooth scroll (anchor links) ─────────────────────────────────────────────
 document.querySelectorAll('a[href^="#"]').forEach(link => {
@@ -898,9 +935,6 @@ function initTrustedAvatars() {
   // Someone who's asked for less motion gets the static badge
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // Preload the off-screen faces so a swapped-in avatar never flashes blank
-  pool.forEach(p => { const img = new Image(); img.src = p.src; });
-
   // Pool index currently displayed in each slot
   const shown = current.map(img => {
     const i = pool.findIndex(p => img.getAttribute('src') === p.src);
@@ -1168,100 +1202,312 @@ function initPricingPlans() {
   });
 }
 
-// ─── Comparison table (phones): switch which column is shown ─────────────────
-function initCompareSwitch() {
-  const table = document.querySelector('.vl-compare-table');
-  const opts = document.querySelectorAll('.vl-compare-opt');
-  if (!table || !opts.length) return;
-  opts.forEach(opt => {
-    opt.addEventListener('click', () => {
-      opts.forEach(o => {
-        o.classList.toggle('is-active', o === opt);
-        o.setAttribute('aria-selected', String(o === opt));
+// ─── A few other customers around the two quotes ──────────────────────────────
+// Two ribbons of thin lines weave behind the cards. Each ribbon narrows to a knot at every photo, so the lines tie the photos together.
+// Everything only breathes: a few pixels, very slowly, by itself. The people are the ones who take longest to come round in the hero's scroller.
+function initQuoteFaces() {
+  const box = document.querySelector('.vl-faces');
+  if (!box || !window.VLANCE_CLIENTS) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d');
+  const cards = box.parentNode.querySelector('.vl-featured-testimonial__grid');
+  // each ribbon is a list of points: [across %, down %] is only a bend, [across %, down %, name, width in rem, tilt] is a photo
+  const WIDE = [
+    [[-6, 42], [8, 23, 'Taylor', 8.25, -7], [31, 10.5, 'Courtney Sabot', 6.25, 6], [50, 50], [68, 89.5, 'Leah', 6.25, -5], [91.5, 77, 'Candylocs', 8.25, 7], [106, 56]],
+    [[-6, 60], [8.5, 76, 'Savannah', 8.25, 6], [33, 90, 'Andrew', 6.25, -6], [50, 50], [70, 10, 'Heidilynwhite', 6.25, 5], [92, 24, 'Daisydorn', 8.25, -6], [106, 44]],
+  ];
+  const PHONE = [
+    [[-12, 13], [17, 7, 'Taylor', 5.25, -7], [50, 11.5, 'Candylocs', 4.75, 5], [83, 6.5, 'Daisydorn', 5.25, -5], [112, 12]],
+    [[-12, 88], [17, 93.5, 'Savannah', 5.25, 6], [50, 89, 'Courtney Sabot', 4.75, -5], [83, 93.5, 'Heidilynwhite', 5.25, 6], [112, 87]],
+  ];
+  const STRANDS = 9, PIECES = 26;
+  const faces = {};
+  for (const [, , name] of WIDE.flat()) {
+    const client = name && window.VLANCE_CLIENTS.find(c => c.name === name);
+    if (!client) continue;
+    const img = faces[name] = new Image();
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = encodeClientPhoto(client.photo);
+    box.append(img);
+  }
+
+  let w = 0, h = 0, ribbons = WIDE, frame = 0;
+  function measure() {
+    w = box.clientWidth; h = box.clientHeight;
+    const sharp = Math.min(2, devicePixelRatio || 1);
+    canvas.width = w * sharp; canvas.height = h * sharp;
+    ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
+    ribbons = innerWidth <= 768 ? PHONE : WIDE;
+    for (const img of Object.values(faces)) img.style.display = 'none';
+    for (const [, , name, size] of ribbons.flat()) if (faces[name]) { faces[name].style.display = ''; faces[name].style.width = size + 'rem'; }
+    draw(calm ? 0 : performance.now());
+  }
+
+  function draw(time) {
+    const s = time / 1000;
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1;
+    ribbons.forEach((ribbon, r) => {
+      const points = ribbon.map(([x, y, name, , tilt], k) => {
+        const px = w * x / 100 + 3 * Math.sin(s * 0.42 + k * 2.1 + r), py = h * y / 100 + 5 * Math.sin(s * 0.55 + k * 1.7 + r * 2.6);
+        if (faces[name]) faces[name].style.transform = `translate(${px}px, ${py}px) translate(-50%, -50%) rotate(${tilt + 0.8 * Math.sin(s * 0.38 + k * 1.3 + r)}deg)`;
+        return [px, py];
       });
-      table.dataset.col = opt.dataset.col;
+      // the middle of the ribbon: one smooth curve through the points, and the direction square to it
+      const path = [];
+      for (let k = 0; k < points.length - 1; k++) {
+        const b = points[k], c = points[k + 1], a = points[k - 1] || b, d = points[k + 2] || c;
+        for (let q = 0; q < PIECES; q++) {
+          const u = q / PIECES, uu = u * u;
+          const at = n => 0.5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * uu + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * uu * u);
+          const by = n => 0.5 * (c[n] - a[n] + 2 * (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u + 3 * (3 * b[n] - a[n] - 3 * c[n] + d[n]) * uu);
+          const dx = by(0), dy = by(1), len = Math.hypot(dx, dy) || 1;
+          const wide = Math.min(62, Math.hypot(c[0] - b[0], c[1] - b[1]) * 0.2) * (1 + 0.14 * Math.sin(s * 0.5 + k * 1.9 + r));
+          path.push([at(0), at(1), -dy / len, dx / len, Math.sin(Math.PI * (k + u)) * wide]);
+        }
+      }
+      for (let n = 0; n < STRANDS; n++) {
+        const side = n / (STRANDS - 1) * 2 - 1;
+        ctx.strokeStyle = `rgba(92, 82, 58, ${0.34 - 0.16 * Math.abs(side)})`;
+        ctx.beginPath();
+        for (const [x, y, nx, ny, wide] of path) ctx.lineTo(x + nx * wide * side, y + ny * wide * side);
+        ctx.stroke();
+      }
     });
-  });
+    ctx.clearRect(cards.offsetLeft + 4, cards.offsetTop + 24, cards.offsetWidth - 8, cards.offsetHeight - 48);      // no crossing lines in the gap between the cards
+  }
+
+  measure();
+  new ResizeObserver(measure).observe(box);
+  if (calm) return;
+  const loop = time => { draw(time); frame = requestAnimationFrame(loop); };
+  new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame);
+    if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+  }).observe(box);
 }
 
-// ─── Perks bands scroll reveal ────────────────────────────────────────────────
-const PERKS_STACK_EFFECT_ENABLED = true;
-
-function initPerksAnimation() {
-  const bands = document.querySelectorAll('.vl-perk-band');
-  if (!bands.length || typeof ScrollTrigger === 'undefined') return;
-
-  const isMobile = window.innerWidth <= 768;
-  // How far into the next band's entrance before the current one starts
-  // blurring away. 'top bottom' (old value) fired the instant the next band's
-  // top merely touched the screen's bottom edge — barely any reading time
-  // before the blur kicked in. Delaying to 'center'/'bottom' means much more
-  // of the next band has to scroll into view first. Mobile gets the longest
-  // reading window since scroll gestures cover more of the page at once there.
-  const blurStart = isMobile ? 'bottom bottom' : 'center bottom';
-
-  const progressEl   = document.querySelector('.vl-perks-progress');
-  const progressDots = document.querySelectorAll('.vl-perk-dot');
-
-  // ── Show/hide progress dots while section is active ───────────────────────
-  if (progressEl) {
-    ScrollTrigger.create({
-      trigger: '.vl-perks-section',
-      start: 'top center',
-      end: 'bottom center',
-      onEnter:     () => progressEl.classList.add('is-visible'),
-      onLeave:     () => progressEl.classList.remove('is-visible'),
-      onEnterBack: () => progressEl.classList.add('is-visible'),
-      onLeaveBack: () => progressEl.classList.remove('is-visible'),
-    });
+// ─── Features: one clip, edited step by step ──────────────────────────────────
+// The step nearest the middle of the screen is "on"; .vf-body[data-step] tells the
+// CSS which edits show. Everything timed (zooms, captions, tags) follows the clip's own clock.
+// the sound: ONE filled shape rising from the bottom edge, speech in bursts with quiet between (a seeded shape, the same on every load)
+const waveUri = (seed, wide) => {
+  const n = Math.max(24, Math.round(wide * 6));
+  let r = seed * 9301 + 49297;
+  const rand = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  let d = 'M0 20';
+  let burst = 0.6;
+  for (let i = 0; i <= n; i++) {
+    if (i % 7 === 0) burst = 0.15 + rand() * 0.85;
+    const peak = Math.min(1, burst * (0.45 + rand() * 0.75));
+    d += ` L${i} ${(20 - 1 - Math.pow(peak, 0.8) * 16).toFixed(1)}`;
   }
+  d += ` L${n} 20 Z`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${n} 20' preserveAspectRatio='none'><path d='${d}' fill='%23767470' fill-opacity='0.75'/></svg>`;
+  return `url("data:image/svg+xml,${svg.replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+};
 
-  function setActiveDot(i) {
-    progressDots.forEach((d, j) => d.classList.toggle('is-active', j === i));
-    if (progressEl) progressEl.classList.toggle('on-dark', bands[i]?.classList.contains('vl-perk-band--dark'));
+function initFeatures() {
+  const body = document.querySelector('.vf-body');
+  if (!body) return;
+  const $ = s => body.querySelector(s);
+  const video = $('.vf-video'), cap = $('.vf-cap').getContext('2d');
+  const progress = $('.vf-progress i');
+  const now = $('.vf-now'), tags = $('.vf-tags');
+  const steps = [...body.querySelectorAll('.vf-step')], looks = [...body.querySelectorAll('.vf-looks button')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOMENT = 4.5;                       // the second Anna's message points at
+
+  // what Anna says, with the time each word starts
+  const WORDS = [['Listen,', 0], ['if', 0.44], ['you', 0.54], ['need', 0.64], ['an', 0.8], ['excuse', 0.94], ['to', 1.32], ['satisfy', 1.88],
+    ['your', 2.4], ['sweet', 2.66], ['tooth,', 2.96], ['these', 3.44], ['are', 3.8], ['the', 4.3], ['viral', 4.8], ['sticky', 5.46], ['gummies', 6.12]];
+  // cut into captions as the app does it (timeline.build_captions): at most 3 words and 18 letters, a new one after a sentence ends
+  const LINES = [];
+  for (const w of WORDS) {
+    const line = LINES[LINES.length - 1];
+    const letters = line ? line.reduce((n, [t]) => n + t.length + 1, 0) + w[0].length : 0;
+    if (!line || line.length >= 3 || letters > 18 || /[.?!]$/.test(line[line.length - 1][0])) LINES.push([w]);
+    else line.push(w);
   }
-
-  // ── Per-band scroll lock + stack + blur ────────────────────────────────────
-  bands.forEach((band, i) => {
-    const title = band.querySelector('.vl-perk-title');
-    const sub   = band.querySelector('.vl-perk-sub');
-    const img   = band.querySelector('.vl-perk-img');
-
-    // Activate progress dot when band locks to top
-    ScrollTrigger.create({
-      trigger: band,
-      start: 'top top+=1',
-      end: 'bottom top',
-      onEnter:     () => setActiveDot(i),
-      onEnterBack: () => setActiveDot(i),
-    });
-
-    // Blur-out + scale-up as next band slides over this one — the feature
-    // image blurs along with the text.
-    if (PERKS_STACK_EFFECT_ENABLED && i < bands.length - 1) {
-      const st = () => ({ trigger: bands[i + 1], start: blurStart, end: 'top top', scrub: 0.8 });
-
-      const text = [title, sub].filter(Boolean);
-      if (text.length) {
-        gsap.to(text, {
-          filter: 'blur(16px)', opacity: 0.18, scale: 1.06, ease: 'power1.in',
-          scrollTrigger: st()
-        });
-      }
-
-      // The image goes all the way to 0 rather than resting at 0.18 like the
-      // text: a blurred 18%-opacity photo doesn't read as "faded back", it
-      // reads as a grey smudge, and it stays visible through the wave notches
-      // of the red band stacked over it once this band is buried.
-      if (img) {
-        gsap.to(img, {
-          filter: 'blur(16px)', opacity: 0, scale: 1.06, ease: 'power1.in',
-          scrollTrigger: st()
-        });
-      }
+  // the app's caption styles (CAPTION_TEMPLATES in its app.js), value for value
+  const classic = { style: 'outline', size: 62, font_scale: 0.95, text_color: '#f4f4f4', highlight_color: '#f4f4f4', outline_color: '#000000', outline_width: 3,
+    line_gap: 2.5, box_pad_y: 11, drop_x: 0.5, drop_y: 2, drop_blur: 0.2, drop_spread: 2.9, drop_opacity: 100 };
+  const box = { style: 'box', box_joined: true, size: 45, font_scale: 0.95, text_color: '#000000', highlight_color: '#000000', box_color: '#ffffff', box_radius: 20,
+    line_gap: 2.5, box_pad_x: 25, box_pad_y: 19 };
+  const LOOKS = {
+    classic, box,
+    'yellow-box': { ...box, box_color: '#ffd93d', box_radius: 8 },
+    yellow: { ...classic, text_color: '#ffd93d', highlight_color: '#ffd93d' },
+    'gray-box': { ...box, text_color: '#ffffff', highlight_color: '#ffffff', box_color: '#a3a3a3', box_radius: 8 },
+    white: { style: 'plain', size: 62, font_scale: 0.95, text_color: '#ffffff', highlight_color: '#ffffff', line_gap: 2.5, box_pad_y: 11 },
+    spotlight: { ...classic, highlight_color: '#ffe814', active_mode: 'color', active_color: '#ffe814' },
+  };
+  const FONT = 'TikTok Sans';
+  let look = 'classic', fontReady = false, capShown = '';
+  const paint = (words, id, active, w, h) => CaptionPictures.draw({ tl_in: 0, tl_out: 1, words: words.map(t => ({ t })) }, { ...CaptionPictures.DEFAULTS, ...LOOKS[id] }, w, h, LOOKS[id].active_mode ? active : null, FONT);
+  document.fonts.load(`20px "${FONT}"`).then(() => {
+    fontReady = true;
+    for (const button of looks) {                 // each style's card: the caption itself, all at the same scale
+      const { canvas, box: [x0, y0, x1, y1] } = paint(['Caption', 'style'], button.dataset.look, 1, 1080, 1920);
+      const card = document.createElement('canvas');
+      card.width = x1 - x0;
+      card.height = y1 - y0;
+      card.style.width = card.width / 4.6 + '%';
+      card.getContext('2d').drawImage(canvas, -x0, -y0);
+      button.firstElementChild.replaceChildren(card);
     }
-  });
+  }).catch(e => console.error('The captions could not be drawn', e));
 
+  body.querySelectorAll('.vf-lane--clip s').forEach((s, k) => { s.style.backgroundImage = waveUri(k + 3, 9); });
+
+  // step 2 follows the scroll, both ways: tags slide in around the clip, sink into it, and the clip starts again with all its edits on.
+  // [what, name in the app, x and y in % of the phone, size]
+  const ICONS = {
+    zoom: '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4"/><path d="m10.2 10.2 3 3M4.8 7h4.4M7 4.8v4.4"/></svg>',
+    cap: '<svg viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="2"/><path d="M4.5 9.5h4M10.5 9.5h1"/></svg>',
+    sound: '<svg viewBox="0 0 16 16"><path d="M2.5 6.5v3M5.5 4v8M8.5 6v4M11.5 3v10M14 6.5v3"/></svg>',
+  };
+  const TAGS = [
+    ['zoom', 'Zoom In', -20, 15, 1.1], ['sound', 'Cash register 2', 120, 10, 1], ['cap', 'Spotlight', -2, 34, 1], ['zoom', 'Pinch Zoom', 104, 29, 1.1],
+    ['sound', 'Shining sound 2', -24, 53, 1], ['cap', 'Yellow box', 124, 47, 1], ['cap', 'Captions', -4, 72, 1.1], ['sound', 'Sound effects', 102, 66, 1.1],
+    ['sound', 'Coin drop', -22, 90, 1], ['sound', 'Bass drop', 122, 85, 1],
+  ];
+  tags.innerHTML = TAGS.map(([kind, name, x, y, size], k) => `<span style="--x:${x};--y:${y};--s:${size};">${ICONS[kind]}${name}</span>`).join('');
+  const tagEls = [...tags.children];
+
+  // ---- all the movement. One frame: read where the page is once, work out how far along each part is, then only move and fade things.
+  // Nothing is pinned and nothing runs by itself, so it goes forwards and backwards exactly with the scroll.
+  const pic = $('.vf-pic'), blurs = [...body.querySelectorAll('.vf-pic img')], screen = $('.vf-screen');
+  const up = $('.vf-up'), ring = $('.vf-up circle:nth-child(2)'), upNumber = $('.vf-up b'), upWord = $('.vf-up span'), capBox = $('.vf-cap');
+  const phone = $('.vf-phone'), stage = $('.vf-stage'), talk = $('.vf-talk'), title = $('.vf-talk h2'), slot = $('.vf-slot'), scrub = $('.vf-scrub');
+  const play = $('.vf-play'), clock = $('.vf-keys time');
+  const span = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+  const soft = q => q * q * (3 - 2 * q), out = q => 1 - (1 - q) ** 3;
+
+  // sizes and places, measured only when the layout changes
+  let m = null;
+  function measure() {
+    const b = body.getBoundingClientRect(), t = talk.getBoundingClientRect(), s = slot.getBoundingClientRect(), small = innerWidth <= 900;
+    const h = small ? stage.offsetHeight / 0.56 : stage.offsetHeight;
+    m = {
+      h, small,
+      two: steps[1].getBoundingClientRect().top - b.top, five: steps[4].getBoundingClientRect().top - b.top,
+      w: phone.offsetWidth, ph: phone.offsetHeight, x: phone.offsetLeft, y: phone.offsetTop,
+      slotX: talk.offsetLeft + s.left - t.left, slotY: talk.offsetTop + s.top - t.top, slotW: s.width,
+      over: Math.min(0, h - talk.offsetHeight),      // the chat is a little taller than the screen
+    };
+  }
+
+  // how far along: the upload, the tags and edits, the clip on its way into the chat. Each trails the scroll by about a tenth of a second.
+  let load = 0, flood = 0, dock = 0, last = 0, edit = 0, docked = false, playing = false, visible = false;
+  function move(time) {
+    const top = body.getBoundingClientRect().top, { h, small } = m;
+    const ease = calm || !last ? 1 : 1 - Math.exp(-Math.min(200, time - last) / 90);
+    last = time;
+    const follow = (v, to) => (Math.abs(to - v) < 0.0005 ? to : v + (to - v) * ease);
+    const two = top + m.two, five = top + m.five;
+    load = follow(load, span(-top, -0.55 * h, 0.1 * h));
+    flood = follow(flood, small ? span(-two, -0.84 * h, -0.3 * h) : span(-two, -0.62 * h, 0.08 * h));
+    dock = follow(dock, span(-five, -0.85 * h, -0.1 * h));
+
+    // the upload: from blurred to sharp (two ready-made blurred pictures over the clip), the ring fills, then the tick
+    const lift = span(-two, (small ? -1 : -0.82) * h, (small ? -0.86 : -0.66) * h), percent = Math.round(load * 100);
+    blurs[1].style.opacity = 1 - span(load, 0, 0.6);
+    blurs[0].style.opacity = 1 - span(load, 0.45, 1);
+    up.style.opacity = 1 - lift;
+    ring.style.strokeDashoffset = 100 - load * 100;
+    if (upNumber.textContent !== percent + '%') {
+      upNumber.textContent = percent + '%';
+      upWord.textContent = percent === 100 ? 'Sent to editor' : 'Uploading';
+      up.classList.toggle('is-done', percent === 100);
+    }
+    // it plays once the upload is out of the way; going back up, it returns to its first picture behind the blur
+    const run = visible && lift > 0.5 && !calm;
+    if (run !== playing) { playing = run; play.classList.toggle('is-on', run); if (run) video.play().catch(() => {}); else video.pause(); }
+    if (!run && load < 0.45 && video.currentTime > 0 && !video.seeking) video.currentTime = 0;
+
+    // the edits: tags fly in from the sides, rest a moment, and are pulled into the clip; color, captions and zooms come on with the last ones
+    edit = calm ? 1 : span(flood, 0.66, 0.92);
+    pic.style.filter = edit === 1 ? 'none' : `saturate(${0.5 + 0.5 * edit}) contrast(${0.8 + 0.2 * edit}) brightness(${0.92 + 0.08 * edit})`;
+    capBox.style.opacity = edit;
+    progress.parentNode.style.opacity = lift * (1 - span(dock, 0, 0.15));
+    tagEls.forEach((el, k) => {
+      const u = calm ? 0 : span(flood, k * 0.045, k * 0.045 + 0.595), [, , x, y] = TAGS[k];
+      if (u <= 0 || u >= 1) { el.style.visibility = 'hidden'; return; }
+      const come = out(span(u, 0, 0.42)), go = soft(span(u, 0.55, 1)), side = x < 50 ? -1 : 1;
+      const dx = side * m.w * 0.22 * (1 - come) + (50 - x) / 100 * m.w * 0.62 * go;
+      const dy = m.ph * (0.09 * (1 - come) + (50 - y) / 100 * 0.35 * go) - m.ph * 0.03 * u;
+      el.style.visibility = 'visible';
+      el.style.opacity = Math.min(span(u, 0, 0.2), 1 - span(u, 0.82, 1));
+      el.style.transform = `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${(0.8 + 0.2 * come) * (1 - 0.5 * go)})`;
+    });
+
+    // the chat comes up with the page like any other section, and the clip glides into its player on the way
+    const y = Math.max(m.over, five), k = soft(dock), near = five < h * 1.05;
+    body.classList.toggle('is-flying', near);
+    docked = dock > 0.6;
+    screen.classList.toggle('is-docked', docked);
+    if (near) {
+      const shown = span(dock, 0.55, 0.95);
+      talk.style.transform = `translateY(${y}px)`;
+      title.style.opacity = shown;
+      title.style.transform = `translateY(${(1 - out(shown)) * 28}px)`;
+    }
+    const size = (0.95 + 0.05 * out(load)) * (1 - k) + (m.slotW / m.w) * k;      // it also grows the last bit while it uploads
+    const inset = 0.05 * (1 - out(load)) * (1 - k) / 2;
+    phone.style.transform = `translate(${(m.slotX - m.x) * k + inset * m.w}px, ${(m.slotY + y - m.y) * k + inset * m.ph}px) scale(${size})`;
+    screen.style.borderRadius = `${5.5 * (1 - k)}% / ${3.1 * (1 - k)}%`;
+  }
+
+  // the app's zooms, on the app's levels: Pinch Zoom = 150% at once, held for its chip; Zoom In = glides to 128% over 2 s, into the cut
+  function cut(t) {
+    if (docked && t >= MOMENT && t < MOMENT + 1.47) return 1.5;      // the closer shot Veni asked for
+    if (t < 1.44) return 1.5;
+    if (t < 3.44) { const q = (t - 1.44) / 2; return 1 + 0.28 * (0.5 * q + 0.5 * q * q); }
+    return 1;
+  }
+
+  function draw() {
+    const t = video.currentTime;
+    pic.style.transform = `scale(${1 + (calm ? 0 : (cut(t) - 1) * edit)})`;
+    pic.style.transformOrigin = docked && t >= MOMENT ? '30% 45%' : '50% 50%';
+    progress.style.transform = `scaleX(${t / (video.duration || 6.9)})`;
+    if (dock > 0) {
+      const time = `0:0${(Math.floor(t * 10) / 10).toFixed(1)}`;
+      if (now.textContent !== time) { now.textContent = time; clock.textContent = `${time} / 0:06.9`; }
+      scrub.style.setProperty('--at', t / (video.duration || 6.9));
+    }
+
+    let line = LINES.length - 1;
+    while (line > 0 && t < LINES[line][0]?.[1]) line--;
+    let word = LINES[line].length - 1;
+    while (word > 0 && t < LINES[line][word][1]) word--;
+    const words = LINES[line].map(w => w[0]), key = `${look} ${LOOKS[look].active_mode ? word : ''} ${words.join(' ')}`;
+    if (fontReady && key !== capShown) {
+      capShown = key;
+      cap.clearRect(0, 0, 720, 1280);
+      if (words.length) cap.drawImage(paint(words, look, word, 720, 1280).canvas, 0, 0);
+    }
+  }
+
+  looks.forEach(button => button.addEventListener('click', () => {
+    look = button.dataset.look;
+    looks.forEach(b => b.setAttribute('aria-pressed', b === button));
+  }));
+
+  let frame = 0;
+  const loop = time => { move(time); draw(); frame = requestAnimationFrame(loop); };
+  body.classList.add('is-live');
+  measure();
+  new ResizeObserver(measure).observe(body);
+  document.fonts.ready.then(measure);
+  new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame);
+    visible = entry.isIntersecting;
+    if (visible) { video.preload = 'auto'; last = 0; frame = requestAnimationFrame(loop); }
+    else video.pause();
+  }).observe(body);
 }
 
 // ─── Contact + Footer scroll animations ───────────────────────────────────────
@@ -1966,27 +2212,33 @@ function initNavScroll() {
 }
 
 // ─── Hero timeline panel: fill each lane with clips ──────────────────────────
-// Fixed, hand-tuned widths (in rem) rather than random, so the panel looks the
-// same on every load. A negative number is an empty gap. Every lane is padded
-// to the same LOOP length (a multiple of the 4rem ruler tile) and written
-// twice, so all lanes scroll at one speed and the CSS -50% loop is seamless.
+// Copied from the real editor's timeline: three lanes (overlay, zoom, captions), then the clip with its picture on top and its sound
+// under it. Fixed, hand-tuned widths (in rem) rather than random, so the panel looks the same on every load. A negative number is an
+// empty gap. Every lane is padded to the same LOOP length (a multiple of the 4rem ruler tile) and written twice, so all lanes scroll
+// at one speed and the CSS -50% loop is seamless.
 function buildHeroTimeline() {
   const timeline = document.querySelector('.vl-hero-timeline');
   if (!timeline) return;
 
-  const CLIP_GAP = 0.3; // rem between neighbouring clips
+  const CLIP_GAP = 0.3; // rem between neighbouring video clips
   const PATTERNS = {
-    video: [9, 5.5, 12, 7, 4.5, 10, 6.5, 14, 8, 5, 11],
-    text:  [-3, 5, -7, 7.5, -4, 4, -9, 6, -6, 5, -8],
-    audio: [24, 13, -2, 19, 27, -3, 17],
+    overlay: [-5, 9, -16, 7, -11, 10, -8],
+    zoom:    [-14, 7, -12, 6, -10, 8, -9],
+    caps:    [-3, 3.6, 3.2, 3.8, 3.4, -8, 3.2, 3.6, 3.4, -5, 3.8, 3.2, 3.6, 3.4, -9, 3.4, 3.8, -6],
+    video:   [9, 5.5, 12, 7, 4.5, 10, 6.5, 14, 8, 5, 11],
   };
-  const SELECTED = 2;   // video clip shown "selected"
-  const RED_TEXT = [3]; // text clips filled red
+  const WORDS = ['i', 'wo', 'mone', 'was', 'so', 'good', 'try', 'it', 'now', 'link', 'in', 'bio', 'for', 'you', 'real', 'quick', 'deal', 'love'];
+  const ICON = {
+    overlay: '<svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="2"/><circle cx="6" cy="7" r="1"/><path d="m3 12 3.5-3 2.5 2 2-1.5 2 2"/></svg>',
+    zoom: '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3M5 7h4M7 5v4"/></svg>',
+  };
+  const LABEL = { overlay: 'Image', zoom: 'Zoom in' };
 
   const photos = (window.VLANCE_CLIENTS || []).map(c => encodeClientPhoto(c.photo));
 
-  const lengthOf = p => p.reduce((sum, w) => sum + Math.abs(w) + (w > 0 ? CLIP_GAP : 0), 0);
-  const longest = Math.max(...Object.values(PATTERNS).map(lengthOf));
+  const gapAfter = kind => (kind === 'caps' ? 0.2 : CLIP_GAP);
+  const lengthOf = (p, kind) => p.reduce((sum, w) => sum + Math.abs(w) + (w > 0 ? gapAfter(kind) : 0), 0);
+  const longest = Math.max(...Object.entries(PATTERNS).map(([k, p]) => lengthOf(p, k)));
   const LOOP = Math.ceil(longest / 4) * 4;
 
   const gap = w => {
@@ -2002,6 +2254,7 @@ function buildHeroTimeline() {
     if (!pattern) return;
     const frag = document.createDocumentFragment();
     let photo = 5; // start a few faces in, away from the hero cards' faces
+    let word = 0;
 
     for (let copy = 0; copy < 2; copy++) {
       pattern.forEach((w, i) => {
@@ -2010,43 +2263,56 @@ function buildHeroTimeline() {
         clip.className = 'vl-tl-clip';
         clip.style.width = w + 'rem';
         if (kind === 'video') {
-          if (photos.length) clip.style.backgroundImage = `url("${photos[photo++ % photos.length]}")`;
-          if (i === SELECTED) clip.classList.add('is-selected');
+          const pic = document.createElement('i');
+          pic.className = 'vl-tl-pic';
+          if (photos.length) pic.style.backgroundImage = `url("${photos[photo++ % photos.length]}")`;
+          const snd = document.createElement('i');
+          snd.className = 'vl-tl-snd';
+          snd.style.backgroundImage = waveUri(i + 3, w);
+          clip.append(pic, snd);
+        } else if (kind === 'caps') {
+          clip.textContent = WORDS[word++ % WORDS.length];
+        } else {
+          clip.innerHTML = ICON[kind] + '<span>' + LABEL[kind] + '</span>';
         }
-        if (kind === 'text' && RED_TEXT.includes(i)) clip.classList.add('is-red');
         frag.appendChild(clip);
-        frag.appendChild(gap(CLIP_GAP));
+        frag.appendChild(gap(gapAfter(kind)));
       });
-      frag.appendChild(gap(LOOP - lengthOf(pattern)));
+      frag.appendChild(gap(LOOP - lengthOf(pattern, kind)));
     }
     track.appendChild(frag);
   });
 
   const ruler = timeline.querySelector('.vl-tl-ruler');
-  if (ruler) ruler.style.width = LOOP * 2 + 'rem';
+  if (ruler) {
+    ruler.style.width = LOOP * 2 + 'rem';
+    // time labels (00:02, 00:04 ...) like the real ruler; they repeat every LOOP so the scroll loop has no jump
+    const n = Math.max(1, Math.round(LOOP / 8)), step = LOOP / n;
+    for (let i = 0; i < n * 2; i++) {
+      const mark = document.createElement('span');
+      mark.className = 'vl-tl-mark';
+      mark.style.left = (i * step) + 'rem';
+      mark.textContent = '00:' + String(((i % n) + 1) * 2).padStart(2, '0');
+      ruler.appendChild(mark);
+    }
+  }
 }
 
-// ─── Hero entrance: headline lines → copy/CTA/badge, then the
-//     floating creator cards pop in around the edges ─────────────────────────
+// ─── Hero entrance ──────────────────────────────────────────────────────────
 function initHeroEntrance() {
-  if (typeof gsap === 'undefined') return;
+  if (typeof gsap === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const hero = document.querySelector('.home-hero');
   if (!hero) return;
 
   const lines   = Array.from(hero.querySelectorAll('.vl-ht-line'));
-  const rest    = ['.vl-hero-cta', '.vl-trusted']
-    .map(sel => hero.querySelector(sel)).filter(Boolean);
-  const cards   = Array.from(hero.querySelectorAll('.vl-hero-card'))
-    .filter(c => getComputedStyle(c).display !== 'none');
+  const rest = hero.querySelectorAll('.vl-hero-sub, .vl-hero-cta');
 
   gsap.set(rest, { opacity: 0, y: 18 });
   gsap.set(lines, { opacity: 0, y: 46 });
-  gsap.set(cards, { opacity: 0, scale: 0.85, y: 30 });
 
   const tl = gsap.timeline({ delay: 0.15 });
   tl.to(lines, { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out', stagger: 0.09 }, 0);
   tl.to(rest, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, '-=0.45');
-  tl.to(cards, { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.08 }, 0.35);
 }
 
 // ─── Generic scroll reveal: [data-reveal] fades/slides up, [data-reveal-group]
@@ -2077,12 +2343,40 @@ function initScrollReveal() {
   });
 }
 
+// Reserve initial bandwidth for portraits. Start the player and the actual
+// embeds one screen ahead of the work section, including on #services visits.
+function initWorkVideos() {
+  const work = document.querySelector('#services');
+  if (!work) return;
+  const videos = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    videos.disconnect();
+    const ids = new Set(Array.from(work.querySelectorAll('wistia-player[media-id]'),
+      player => player.getAttribute('media-id')));
+    const player = document.createElement('script');
+    player.src = 'https://fast.wistia.com/player.js';
+    document.head.append(player);
+    for (const id of ids) {
+      const embed = document.createElement('script');
+      embed.type = 'module';
+      embed.src = `https://fast.wistia.com/embed/${id}.js`;
+      document.head.append(embed);
+    }
+    customElements.whenDefined('wistia-player').then(initSquareVideoCorners);
+  }, { rootMargin: `${window.innerHeight}px 0px` });
+  videos.observe(work);
+}
+
 // ─── Boot ─────────────────────────────────────────────────────────────────────
+// This script runs at the end of the body, before deferred GSAP scripts.
+buildClientsWall();
+initWorkVideos();
+
 document.addEventListener('DOMContentLoaded', () => {
   const isMobile = window.innerWidth <= 768;
 
   // No GSAP dependency, so these run regardless of whether the CDN below
-  // loads — the client wall, its live count, the contact-section avatars,
+  // loads — the creator count, the contact-section avatars,
   // and the FAQ accordion shouldn't depend on it.
   buildClientsCarousel();
   buildContactClientCircles();
@@ -2090,7 +2384,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initCreatorCount();
   initFaqAccordion();
   initPricingPlans();
-  initCompareSwitch();
+  initFeatures();
+  initQuoteFaces();
 
   initCSSMarquee();
   initMuteButtons();
@@ -2111,12 +2406,10 @@ document.addEventListener('DOMContentLoaded', () => {
     initContactFooterAnimations();
     initContactTransition();
     initContactReveal();
-    initPerksAnimation();
     initUGCClouds();
     initTrustedAvatars();
     initClientsCarousel();
     initFooterVideoMarquee();
-    initSquareVideoCorners();  // no-ops above the mobile breakpoint
     initHeroEntrance();
     initScrollReveal();
     if (!isMobile) {
@@ -2131,3 +2424,303 @@ document.addEventListener('DOMContentLoaded', () => {
 window.addEventListener('load', () => {
   if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
 });
+
+
+// ─── Creator tunnel ────────────────────────────────────────────────────────
+// The track is measured in card intervals. Project both edges onto the same
+// curve so the gap stays open even as a portrait turns toward the viewer.
+function tunnelEdge(t, zoom) {
+  // The track runs past the viewport before its perspective asymptote.
+  t = Math.max(-9, Math.min(9, t));
+  const x = 33 * t + 22 * Math.atan(t) + 0.245 * t ** 3 / (1 - (t / 9.75) ** 2);
+  const height = 51 + 0.74 * (Math.hypot(x, 380) - 380);
+  // On phones, crop the track and bring the vanishing point closer.
+  return { x: x * zoom / 1280, h: height * (1 + 1.55 * (zoom - 1)) / 1280 };
+}
+
+function buildClientsWall() {
+  const wall = document.querySelector('.vl-wall');
+  // one card per PERSON: an entry marked sameAs is another picture of someone already in the list, so it is left out
+  const clients = (window.VLANCE_CLIENTS || []).filter(c => !c.sameAs);
+  if (!wall || !clients.length) return;
+  const stage = wall.querySelector('.vl-wall__stage');
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // One card per creator, each shown once (the track loops, nothing is repeated), so two pictures of the same person can never be
+  // on screen together. At the start Dayne is exactly in the middle, Anna just left of him, then Olivia, Maze and Chico to his right,
+  // and Susan a bit further out on the left. Card i sits at offset i + position (position starts at 0), so the last cards of the list
+  // are the ones left of the middle.
+  const by = n => clients.find(c => c.name === n);
+  const named = ['Dayne', 'Anna', 'Susan', 'Olivia Amitrano', 'Maze', 'Chico'].map(by).filter(Boolean);
+  const rest = clients.filter(c => !named.includes(c));
+  const filler = rest.pop();                        // takes the spot between Susan and Anna
+  const ordered = [by('Dayne'), by('Olivia Amitrano'), by('Maze'), by('Chico'), ...rest, by('Susan'), filler, by('Anna')].filter(Boolean);
+  const length = ordered.length;
+  const portraits = ordered.map((client, i) => {
+    const img = new Image();
+    img.className = 'vl-wall__card';
+    img.alt = client.name;
+    img.draggable = false;
+    img.decoding = 'async';
+    // The opening view wraps across both ends of the roster.
+    if (Math.min(i, length - i) > 8) img.fetchPriority = 'low';
+    img.src = encodeClientPhoto(client.photo);
+    return img;
+  });
+
+  let width, height, zoom, step;
+  let position = 0, velocity = 0, fold = 0, pending = 0;
+  let visible = false, pointer = null;
+  let lastX, lastMove, lastFrame = 0, request = 0;
+  let view = tunnelCSS(stage, portraits);
+
+  function invalidate() {
+    if (!request) request = requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    width = stage.clientWidth;
+    height = stage.clientHeight;
+    zoom = Math.max(1, Math.min(2.05, 810 / width));
+    step = Math.max(52, width * zoom * 0.068);
+    view.resize(width, height, zoom);
+    invalidate();
+  }
+
+  function frame(now) {
+    request = 0;
+    if (!width || !height) return;
+    // Paint the opening view as textures arrive. Scrolling into the tunnel
+    // can then start the animation without waiting for the first GPU upload.
+    if (!visible) return draw();
+    const dt = lastFrame ? Math.min(0.064, (now - lastFrame) / 1000) : 1 / 60;
+    lastFrame = now;
+    // Limit how quickly the nearest faces pass on wide screens.
+    const cruise = motion.matches ? 0 : Math.min(0.13, 182 / width);
+    if (pointer !== null) {
+      // A held pointer should let the fold relax before release.
+      if (now - lastMove > 55) velocity *= Math.exp(-dt * 20);
+    } else {
+      const friction = 6;
+      const decay = Math.exp(-dt * friction);
+      position += cruise * dt + (velocity - cruise) * (1 - decay) / friction;
+      velocity = cruise + (velocity - cruise) * decay;
+    }
+    const travel = pending * (1 - Math.exp(-dt * 10));
+    position += travel;
+    pending -= travel;
+    position %= length;
+
+    const speed = velocity + travel / dt;
+    const target = motion.matches ? 0 :
+      Math.sign(speed) * Math.min(1, Math.max(0, (Math.abs(speed) - 0.5) / 8));
+    fold += (target - fold) * (1 - Math.exp(-dt * 10));
+    if (Math.abs(fold) < 0.001 && !target) fold = 0;
+    if (Math.abs(velocity) < 0.001 && !cruise) velocity = 0;
+    if (Math.abs(pending) < 0.0001) { position += pending; pending = 0; }
+
+    draw();
+    if (velocity || pending || fold || cruise) invalidate();
+    else lastFrame = 0;
+  }
+
+  function draw() {
+    for (let i = 0; i < length; i++) {
+      const offset = i + position;
+      const t = offset - Math.round(offset / length) * length;
+      if (Math.abs(t) > 8.5) { view.hide(i); continue; }
+
+      // Fast travel turns the trailing panels edge-on, opening seams on
+      // that side while the opposite side closes up. Reverse with the drag.
+      const turn = fold * Math.tanh(t) * Math.exp(-(((Math.abs(t) - 4.25) / 2.35) ** 2));
+      const half = 0.469 + Math.min(0, turn) * 0.26 + Math.max(0, turn) * 0.03;
+      const left = tunnelEdge(t - half, zoom);
+      const right = tunnelEdge(t + half, zoom);
+      if (left.x >= 0.5 || right.x <= -0.5) { view.hide(i); continue; }
+      view.place(i, left, right);
+    }
+    view.draw();
+  }
+
+  motion.addEventListener('change', () => {
+    velocity = pending = fold = 0;
+    invalidate();
+  });
+
+  stage.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || pointer !== null) return;
+    pointer = e.pointerId;
+    lastX = e.clientX;
+    lastMove = e.timeStamp;
+    velocity = pending = 0;
+    stage.setPointerCapture(pointer);
+    stage.classList.add('is-drag');
+    invalidate();
+  });
+  stage.addEventListener('pointermove', e => {
+    if (pointer !== e.pointerId) return;
+    const delta = (e.clientX - lastX) / step;
+    const dt = Math.max(0.008, (e.timeStamp - lastMove) / 1000);
+    position += delta;
+    const speed = Math.max(-10, Math.min(10, delta / dt));
+    velocity += (speed - velocity) * (1 - Math.exp(-dt * 30));
+    lastX = e.clientX;
+    lastMove = e.timeStamp;
+    invalidate();
+  });
+  function release(e) {
+    if (pointer !== e.pointerId) return;
+    pointer = null;
+    if (motion.matches || e.type === 'pointercancel' || e.timeStamp - lastMove > 100) velocity = 0;
+    stage.classList.remove('is-drag');
+    invalidate();
+  }
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
+  stage.addEventListener('lostpointercapture', release);
+
+  function nudge(delta) {
+    if (motion.matches) position += delta;
+    else pending += delta;
+    invalidate();
+  }
+  stage.addEventListener('wheel', e => {
+    if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? width : 1;
+    nudge(-e.deltaX * unit / step);
+  }, { passive: false });
+  stage.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    nudge(e.key === 'ArrowRight' ? -1 : 1);
+  });
+
+  resize();
+  new ResizeObserver(resize).observe(stage);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    lastFrame = 0;
+    if (visible) invalidate();
+  }).observe(stage);
+
+  // Start with CSS perspective, including on file://. Enhance the same
+  // moving track once the GPU renderer is ready, without resetting it.
+  if (location.protocol !== 'file:') {
+    import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js')
+      .then(THREE => {
+        view = tunnelWebGL(THREE, stage, portraits, invalidate);
+        resize();
+      })
+      .catch(() => { /* CSS remains interactive without WebGL or the CDN. */ });
+  }
+}
+
+// Project a unit rectangle using the reciprocal height at each edge as
+// the perspective divisor. This gives CSS and WebGL identical silhouettes.
+function tunnelCSS(stage, portraits) {
+  stage.replaceChildren(...portraits);
+  let width, size;
+  return {
+    resize(w, h, zoom) {
+      width = w;
+      size = Math.ceil(w * zoom * 0.28);
+      for (const img of portraits) {
+        img.hidden = true;
+        img.style.width = img.style.height = size + 'px';
+        img.style.marginTop = -size / 2 + 'px';
+      }
+    },
+    hide(i) { portraits[i].hidden = true; },
+    place(i, l, r) {
+      const img = portraits[i];
+      img.hidden = false;
+      const a = size / (width * l.h), b = size / (width * r.h);
+      const x = l.x * width * a, dx = r.x * width * b - x;
+      img.style.transform = `matrix3d(${dx / size},0,0,${(b - a) / size}, 0,1,0,0, 0,0,1,0, ${x},0,0,${a})`;
+    },
+    draw() {},
+  };
+}
+
+function tunnelWebGL(THREE, stage, portraits, invalidate) {
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  const scene = new THREE.Scene();
+  const camera = new THREE.Camera();
+  const geometry = new THREE.PlaneGeometry(1, 1);
+  const aspect = { value: 1 };
+  const vertexShader = `
+    uniform vec4 edges;
+    uniform float aspect;
+    varying vec2 screen;
+    void main() {
+      float x = mix(edges.x, edges.y, uv.x);
+      float h = mix(edges.z, edges.w, uv.x);
+      screen = vec2(x, (uv.y - 0.5) * h);
+      gl_Position = vec4(2.0 * screen * vec2(1.0, aspect), 0.0, 1.0);
+    }`;
+  const fragmentShader = `
+    uniform sampler2D portrait;
+    uniform vec4 edges;
+    uniform vec2 crop;
+    varying vec2 screen;
+
+    void main() {
+      float t = (screen.x - edges.x) / (edges.y - edges.x);
+      float h = mix(edges.z, edges.w, t);
+      vec2 p = vec2(t * edges.w / h - 0.5, screen.y / h);
+      vec2 q = abs(p) - 0.46;
+      float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.04;
+      float aa = max(fwidth(d) * 0.6, 0.0001);
+      float alpha = 1.0 - smoothstep(-aa, aa, d);
+      // Crop into the narrow panels so the portraits keep their proportions.
+      vec2 photo = p * crop;
+      float ratio = (edges.y - edges.x) / sqrt(edges.z * edges.w);
+      photo.x *= mix(1.0, clamp(ratio, 0.55, 1.0), 0.8);
+      photo += 0.5;
+      vec3 color = texture2D(portrait, photo).rgb;
+      gl_FragColor = vec4(color * alpha, alpha);
+    }`;
+  const cards = portraits.map(img => {
+    const texture = new THREE.Texture(img);
+    const crop = new THREE.Vector2(1, 1);
+    function ready() {
+      if (!img.naturalWidth) return;
+      const ratio = img.naturalWidth / img.naturalHeight;
+      crop.set(Math.min(1, 1 / ratio), Math.min(1, ratio));
+      texture.needsUpdate = true;
+      invalidate();
+    }
+    if (img.complete) ready();
+    else img.addEventListener('load', ready, { once: true });
+    const material = new THREE.ShaderMaterial({
+      vertexShader, fragmentShader, transparent: true,
+      premultipliedAlpha: true, depthTest: false, depthWrite: false,
+      uniforms: {
+        aspect, portrait: { value: texture }, crop: { value: crop },
+        edges: { value: new THREE.Vector4() },
+      },
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  });
+  stage.replaceChildren(renderer.domElement);
+  renderer.domElement.addEventListener('webglcontextrestored', invalidate);
+  return {
+    resize(w, h) {
+      aspect.value = w / h;
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.setSize(w, h, false);
+    },
+    hide(i) { cards[i].visible = false; },
+    place(i, left, right) {
+      const card = cards[i];
+      card.visible = !!portraits[i].naturalWidth;
+      const u = card.material.uniforms;
+      u.edges.value.set(left.x, right.x, left.h, right.h);
+    },
+    draw() { renderer.render(scene, camera); },
+  };
+}

@@ -66,8 +66,6 @@ body::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-::selection { background: var(--red); color: #fff; }
-
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 
@@ -153,10 +151,176 @@ a { color: inherit; }
   position: relative;
   min-height: 100svh;
   display: flex;
-  align-items: center;
-  padding: clamp(6rem, 12vh, 8rem) 0 clamp(10rem, 18vw, 13rem); /* bottom: room for the timeline strip */
+  flex-direction: column;
+  justify-content: center;
+  padding-top: clamp(4rem, 8svh, 7.5rem);
   background: var(--bg);
   overflow: clip;
+}
+
+/* Match the editing app's sign-in wordmark. Only the logo glyphs are bundled. */
+@font-face {
+  font-family: VlanceRoboto;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/vlance-wordmark.ttf") format("truetype");
+}
+.vl-header {
+  position: absolute;
+  top: clamp(0.75rem, 1.4vw, 1.25rem);
+  inset-inline: clamp(1rem, 3vw, 3.5rem);
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.vl-header a { text-decoration: none; }
+.vl-brand {
+  font: 700 26px/1.5 VlanceRoboto, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+.vl-brand span { color: var(--red-bright); }
+
+.vl-menu, .vl-menu-login {
+  font: 500 0.95rem/1.2 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.vl-menu:not([hidden]) {
+  position: fixed;
+  z-index: 100;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  padding: 0.375rem 0.375rem 0.375rem 1.375rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: #fcfbf8;
+  color: var(--fg);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vl-menu:not([hidden]) {
+    background: linear-gradient(170deg, rgb(255 255 255 / 84%), rgb(247 246 240 / 68%));
+    -webkit-backdrop-filter: blur(22px) saturate(135%);
+    backdrop-filter: blur(22px) saturate(135%);
+  }
+}
+.vl-menu a { text-decoration: none; }
+.vl-menu .vl-brand {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.375rem;
+}
+.vl-menu .vl-brand::after {
+  content: "";
+  margin-left: 1.25rem;
+  height: 1.25rem;
+  border-left: 1px solid var(--line);
+}
+.vl-menu-toggle { display: none; }
+.vl-menu-links {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+}
+.vl-menu-links::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: var(--pill-width, 0px);
+  transform: translateX(var(--pill-x, 0px));
+  background: rgb(20 17 10 / 7%);
+  border-radius: 2rem;
+  opacity: 0;
+}
+.vl-menu-links:is(:hover, :has(:focus-visible))::before { opacity: 1; }
+.vl-menu-links a, .vl-menu-login, .vl-menu-toggle {
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border-radius: 2rem;
+  white-space: nowrap;
+}
+.vl-menu-links a {
+  position: relative;
+  display: flex;
+  padding-inline: clamp(1rem, 1.45vw, 1.375rem);
+  color: #43423e;
+}
+.vl-menu-links a:is(:hover, :focus-visible, [aria-current]) { color: var(--fg); }
+.vl-menu-login {
+  display: flex;
+  gap: 0.65rem;
+  padding-inline: 1.25rem 1.1rem;
+  color: white;
+  background: var(--fg);
+  font-weight: 550;
+}
+.vl-menu-login:is(:hover, :focus-visible) { background: #33322f; }
+.vl-menu :focus-visible, .vl-menu-login:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.vl-menu :is(a, button):active, .vl-menu-login:active { scale: 0.97; }
+@media (max-width: 40rem) {
+  .vl-menu, .vl-menu-login { font-size: 0.9rem; }
+  .vl-menu:not([hidden]) {
+    width: min(23rem, 100% - 1.5rem);
+    flex-wrap: wrap;
+    padding-left: 1.125rem;
+    gap: 0.25rem;
+  }
+  .vl-menu .vl-brand { margin-right: auto; }
+  .vl-menu .vl-brand::after, .vl-menu-links::before { display: none; }
+  .vl-menu-login { padding-inline: 1rem; gap: 0.4rem; }
+  .vl-menu-toggle {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+  .vl-menu-toggle span { display: grid; gap: 4px; }
+  .vl-menu-toggle span::before, .vl-menu-toggle span::after {
+    content: "";
+    width: 14px;
+    height: 1.5px;
+    background: currentColor;
+  }
+  .vl-menu-toggle[aria-expanded="true"] span::before { transform: translateY(2.75px) rotate(45deg); }
+  .vl-menu-toggle[aria-expanded="true"] span::after { transform: translateY(-2.75px) rotate(-45deg); }
+  .vl-menu-toggle[aria-expanded="false"] + .vl-menu-links { display: none; }
+  .vl-menu-links {
+    order: 1;
+    flex: 0 0 100%;
+    flex-direction: column;
+    padding: 0.35rem 0.75rem 0.5rem 0;
+    border-top: 1px solid var(--line);
+    font-size: 1rem;
+  }
+  .vl-menu-links a { justify-content: flex-start; padding-inline: 1.125rem; }
+  .vl-menu-links a::after { content: "↘" / ""; margin-left: auto; color: var(--fg-dim); }
+  .vl-menu-toggle:is(:hover, [aria-expanded="true"]), .vl-menu-links a:is(:hover, [aria-current]) {
+    background: rgb(20 17 10 / 7%);
+  }
+}
+:is(#services, #why-vlance, #pricing, #faq) { scroll-margin-top: 5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .vl-menu:not([hidden]) { animation: vl-menu-in 200ms ease-out; }
+  @keyframes vl-menu-in { from { opacity: 0; transform: translateY(-0.6rem); } }
+  .vl-menu-links::before {
+    transition: transform 260ms cubic-bezier(.2,.75,.25,1), width 260ms ease, opacity 140ms ease;
+  }
+  .vl-menu :is(a, button), .vl-menu-login { transition: color 160ms, background-color 160ms, scale 140ms; }
+  .vl-menu-login svg, .vl-menu-toggle span::before, .vl-menu-toggle span::after {
+    transition: transform 220ms ease;
+  }
+  .vl-menu-login:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
 }
 
 /* Faint "+" marks on a 56px grid. A radial mask (not a background gradient —
@@ -180,12 +344,20 @@ a { color: inherit; }
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  /* thin vertical column lines, like a layout grid (user, 22 Oct: replaces the + marks and the glow) */
-  /* a plain dot grid (user, 22 Oct: "more simple pattern") */
-  background: radial-gradient(circle, rgba(10, 10, 10, 0.16) 1.2px, transparent 1.6px) center top / 28px 28px repeat;
-  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, transparent 18%, #000 55%);
-          mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, transparent 18%, #000 55%);
+  /* Soft light behind the type fades into the page at the gallery. */
+  background:
+    radial-gradient(34% 40% at 34% 42%, rgba(255, 255, 255, 0.95), transparent 70%),
+    radial-gradient(26% 34% at 64% 46%, rgba(255, 255, 255, 0.8), transparent 70%),
+    linear-gradient(#f8f6f1, var(--bg) 85%);
+  background-size: 130% 130%, 130% 130%, 100% 100%;
+  background-repeat: no-repeat;
+  animation: vl-haze 22s ease-in-out infinite alternate;
 }
+@keyframes vl-haze {
+  from { background-position: 0% 0%, 100% 20%, 0 0; }
+  to   { background-position: 60% 25%, 40% 70%, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .vl-hero-pattern { animation: none; } }
 
 /* Editing-timeline panel near the bottom of the hero. A 2-column grid: track
    icons on the left, lanes on the right (ruler, video, text, audio). Each
@@ -193,7 +365,9 @@ a { color: inherit; }
    loop length in buildHeroTimeline(), so every lane scrolls at the same
    speed and the -50% loop is seamless. Flat fills only, no gradients. */
 .vl-hero-timeline {
-  --tl-head: 2.6rem;
+  /* Copied from the real editor's timeline: same toolbar, ruler, lanes (overlay, zoom, captions), picture with its sound underneath,
+     a grip and a "+" left of each lane. Colours are the website's: white and red. */
+  --tl-head: 3.1rem;
   position: absolute;
   left: 50%;
   bottom: clamp(1.25rem, 3vw, 2.25rem);
@@ -202,98 +376,156 @@ a { color: inherit; }
   z-index: 0;
   display: grid;
   grid-template-columns: var(--tl-head) 1fr;
-  grid-template-rows: 1rem 2.8rem 1.3rem 1.9rem;
-  gap: 0.35rem 0;
-  padding: 0.6rem 0.6rem 0.75rem 0;
+  grid-template-rows: 3.3rem 1.7rem 1.9rem 1.9rem 6.4rem;
+  gap: 0.55rem 0;
+  padding: 0 0.9rem 1rem 0;
   background: #fff;
-  border: var(--line-w) solid var(--line);
-  border-radius: 1.1rem;
+  border-radius: 1.2rem;
   overflow: hidden;
   pointer-events: none;
+  font-family: 'Roboto', 'Inter', 'Segoe UI', system-ui, sans-serif;
 }
+
+/* the toolbar, as in the editor (sizes are the editor's own) */
+.vl-tl-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 8px 20px;
+  color: #cfcfcf;
+  font-size: 13px;
+  letter-spacing: -0.011em;
+}
+.vl-tl-bar svg { display: block; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.vl-tl-len { display: flex; align-items: baseline; gap: 7px; margin-right: 12px; font-size: 12px; font-variant-numeric: tabular-nums; color: #8a8780; }
+.vl-tl-len b { color: var(--red); font-size: 13px; font-weight: 700; }
+.vl-tl-hist { display: flex; gap: 4px; margin-right: 6px; }
+.vl-tl-hist i { display: grid; place-items: center; width: 34px; height: 30px; border-radius: 8px; color: #b9b6ae; }
+.vl-tl-hist svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.vl-tl-zoom { display: flex; align-items: center; height: 34px; margin-right: 8px; }
+.vl-tl-zoom i { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; color: #4a4a4e; }
+.vl-tl-zoom i svg { width: 20px; height: 20px; stroke-width: 1.6; }
+.vl-tl-bar-slider { position: relative; width: 170px; height: 3px; margin: 0 4px; border-radius: 3px; background: #e2e0da; }
+.vl-tl-bar-slider::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 33%; border-radius: 3px; background: var(--fg); }
+.vl-tl-bar-slider::after { content: ''; position: absolute; left: 33%; top: 50%; width: 4px; height: 16px; translate: -50% -50%; border-radius: 2px; background: var(--fg); }
+.vl-tl-speed { margin-left: auto; min-width: 44px; padding: 0 6px; text-align: center; line-height: 30px; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.vl-tl-watch { display: grid; place-items: center; width: 34px; height: 30px; margin-right: 6px; color: var(--fg); }
+.vl-tl-watch svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.vl-tl-view { display: flex; align-items: center; gap: 3px; height: 32px; padding: 3px; border-radius: 8px; background: rgba(10, 10, 10, 0.045); font-weight: 500; letter-spacing: 0.01em; }
+.vl-tl-view b, .vl-tl-view span { display: flex; align-items: center; justify-content: center; min-width: 58px; height: 26px; padding: 0 14px; border-radius: 5px; line-height: 13px; }
+.vl-tl-view b { background: rgba(10, 10, 10, 0.09); color: var(--fg); font-weight: 500; }
+.vl-tl-view span { color: #8a8780; }
+
+/* left of each lane: a grip and a "+" button, as in the editor */
 .vl-tl-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--fg-faint);
+  justify-content: flex-end;
+  gap: 4px;
+  padding-right: 0.5rem;
 }
-.vl-tl-head svg { width: 1rem; height: 1rem; }
+.vl-tl-grip {
+  width: 0.4rem;
+  height: 0.8rem;
+  background: radial-gradient(circle, #b9b6ae 0.75px, transparent 1px) 0 0 / 0.2rem 0.267rem;
+}
+.vl-tl-plus {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 6px;
+  background: #efeee9;
+  color: #3a3a3a;
+}
+.vl-tl-plus svg { width: 0.8rem; height: 0.8rem; }
+
 .vl-tl-lane {
   position: relative;
   overflow: hidden;
-  border-radius: 0.45rem;
+  border-radius: 6px;
+  background: #f3f2ee;
 }
+.vl-tl-lane--ruler, .vl-tl-lane--clip { background: none; border-radius: 0; }
 .vl-tl-track {
+  position: relative;
   display: flex;
   height: 100%;
   width: max-content;
   animation: vl-tl-scroll 60s linear infinite;
 }
 .vl-tl-ruler {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16'%3E%3Cpath d='M0.5 16V6M16.5 16v-4M32.5 16V9M48.5 16v-4' stroke='%230a0a0a' stroke-opacity='0.28'/%3E%3C/svg%3E") left bottom / 4rem 100% repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='28'%3E%3Cpath d='M0.5 28v-5M16.5 28v-5M32.5 28v-8M48.5 28v-5' stroke='%230a0a0a' stroke-opacity='0.3'/%3E%3C/svg%3E") left bottom / 4rem 100% repeat-x;
+}
+/* time labels on the ruler: a tall tick with the time to its right (placed by buildHeroTimeline) */
+.vl-tl-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 0.5rem;
+  border-left: 1px solid rgba(10, 10, 10, 0.3);
+  color: #6f6c65;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.7rem;
 }
 .vl-tl-clip {
   flex: none;
   height: 100%;
-  border-radius: 0.45rem;
+  border-radius: 6px;
 }
 .vl-tl-gap { flex: none; }
 
-/* Video: film-strip of a creator photo, repeated frame after frame. */
+/* chips in the three lanes: overlay (grey), zoom (orange), captions (purple), as in the editor */
+.vl-tl-track[data-kind="overlay"] .vl-tl-clip,
+.vl-tl-track[data-kind="zoom"] .vl-tl-clip,
+.vl-tl-track[data-kind="caps"] .vl-tl-clip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+}
+.vl-tl-clip svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vl-tl-track[data-kind="overlay"] .vl-tl-clip { background: #e3e1da; color: #3a3a3a; }
+.vl-tl-track[data-kind="zoom"] .vl-tl-clip { background: #e3e1da; color: #3a3a3a; }
+.vl-tl-track[data-kind="caps"] .vl-tl-clip { background: #e3e1da; color: #3a3a3a; justify-content: center; padding: 0 4px; }
+
+/* the clip: its picture on top, its sound under it (5px apart), like the editor */
 .vl-tl-track[data-kind="video"] .vl-tl-clip {
-  position: relative;
-  background-color: var(--bg-panel-2);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-radius: 0;
+}
+.vl-tl-pic {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 6px;
+  background-color: rgba(10, 10, 10, 0.07);
   background-size: auto 100%;
   background-repeat: repeat-x;
-  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.12);
 }
-/* "Selected" clip, like clicking one in an editor: red outline + handles. */
-.vl-tl-track[data-kind="video"] .vl-tl-clip.is-selected {
-  box-shadow: inset 0 0 0 2px var(--red);
-}
-.vl-tl-clip.is-selected::before,
-.vl-tl-clip.is-selected::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 0.45rem;
-  background: var(--red);
-}
-.vl-tl-clip.is-selected::before { left: 0;  border-radius: 0.45rem 0 0 0.45rem; }
-.vl-tl-clip.is-selected::after  { right: 0; border-radius: 0 0.45rem 0.45rem 0; }
-
-/* Text overlays: dark pills with a short white "line of text" mark. */
-.vl-tl-track[data-kind="text"] .vl-tl-clip {
-  position: relative;
-  background: var(--fg);
-  border-radius: 100em;
-}
-.vl-tl-track[data-kind="text"] .vl-tl-clip::after {
-  content: '';
-  position: absolute;
-  left: 0.6rem;
-  top: 50%;
-  width: 45%;
-  max-width: 3rem;
-  height: 2px;
-  translate: 0 -50%;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.7);
-}
-.vl-tl-track[data-kind="text"] .vl-tl-clip.is-red { background: var(--red); }
-
-/* Audio: light red clip with a waveform. */
-.vl-tl-track[data-kind="audio"] .vl-tl-clip {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20'%3E%3Cg fill='%23b91616' fill-opacity='0.55'%3E%3Crect x='1' y='7.0' width='2' height='6' rx='1'/%3E%3Crect x='5' y='4.0' width='2' height='12' rx='1'/%3E%3Crect x='9' y='6.0' width='2' height='8' rx='1'/%3E%3Crect x='13' y='2.0' width='2' height='16' rx='1'/%3E%3Crect x='17' y='5.0' width='2' height='10' rx='1'/%3E%3Crect x='21' y='3.0' width='2' height='14' rx='1'/%3E%3Crect x='25' y='7.5' width='2' height='5' rx='1'/%3E%3Crect x='29' y='4.5' width='2' height='11' rx='1'/%3E%3Crect x='33' y='1.5' width='2' height='17' rx='1'/%3E%3Crect x='37' y='5.5' width='2' height='9' rx='1'/%3E%3Crect x='41' y='3.5' width='2' height='13' rx='1'/%3E%3Crect x='45' y='6.5' width='2' height='7' rx='1'/%3E%3C/g%3E%3C/svg%3E") left center / auto 80% repeat-x, rgba(185, 22, 22, 0.1);
+/* the sound: a block with ONE filled shape rising from the bottom (the editor's waveform), no bars */
+.vl-tl-snd {
+  flex: none;
+  height: 1.9rem;
+  border-radius: 6px;
+  background-color: rgba(10, 10, 10, 0.07);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
-/* Fixed playhead — red line across the lanes with a handle in the ruler. */
+/* Fixed playhead: a red line across the lanes with a pointer at the top, like the editor's. */
 .vl-tl-playhead {
   position: absolute;
-  top: 0.35rem;
+  top: 3.85rem;
   bottom: 0;
-  left: calc(var(--tl-head) + (100% - var(--tl-head)) * 0.42);
+  left: calc(var(--tl-head) + (100% - var(--tl-head)) * 0.3);
   width: 2px;
   margin-left: -1px;
   background: var(--red);
@@ -304,11 +536,11 @@ a { color: inherit; }
   position: absolute;
   top: 0;
   left: 50%;
-  width: 0.75rem;
-  height: 0.9rem;
+  width: 0.9rem;
+  height: 0.75rem;
   translate: -50% 0;
-  border-radius: 0.2rem 0.2rem 0.4rem 0.4rem;
   background: var(--red);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
 @keyframes vl-tl-scroll {
@@ -361,25 +593,28 @@ a { color: inherit; }
 
 .home-hero__content {
   position: relative;
+  top: clamp(1rem, min(4svh, 2.7vw), 3rem);
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: clamp(1.25rem, 2.4vw, 1.75rem);
+  gap: clamp(1.25rem, 3svh, 2.25rem);
 }
 
 .vl-hero-heading {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 0.92;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: 'Instrument Serif', 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.96;
   color: var(--fg);
-  font-size: clamp(3rem, 6vw, 7.5rem);
+  font-size: clamp(4rem, min(8.4vw, 16svh), 10rem);
 }
 .vl-ht-line { display: block; }
-.vl-ht-accent { color: var(--red); font-style: normal; }
+em.vl-ht-line { font-style: italic; }
 
 .vl-hero-pill {
   display: inline-flex;
@@ -398,23 +633,36 @@ a { color: inherit; }
 }
 .vl-hero-pill i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #22c55e; }
 .vl-hero-sub {
-  max-width: 34rem;
-  margin: 0.2rem 0 0;
+  max-width: 24em;
+  margin: 0.3em 0 0;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.15rem, 1.5vw, 1.6rem);
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  font-size: clamp(1.0625rem, 1.45vw, 1.5rem);
+  letter-spacing: -0.015em;
   line-height: 1.4;
   color: var(--fg-dim);
+  text-wrap: balance;
 }
 .vl-hero-cta {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem;
-  margin-top: 0.4rem;
 }
-.vl-hero-cta .btn { font-size: clamp(1.15rem, 1.1vw, 1.35rem); padding: 1.05em 2.8em; }
+.vl-hero-cta .btn {
+  padding: 0.95em 1.55em;
+  min-height: 2.875rem;
+  font-size: clamp(1rem, 1.18vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  border: 1px solid var(--line);
+}
+.vl-hero-cta .btn--primary { background: var(--fg); }
+.vl-hero-cta .btn--primary:hover { background: #302f2c; }
+.vl-hero-cta .btn--work { background: rgba(255, 255, 255, 0.4); }
+.vl-hero-cta .btn--work:hover { background: var(--bg-panel); color: var(--fg); }
+.vl-hero-cta svg { width: 1.1em; height: 1.1em; flex: none; }
 
 /* Trusted-by avatar badge */
 .vl-trusted {
@@ -468,21 +716,27 @@ a { color: inherit; }
 }
 /* Phones: only the two top cards, small, tucked into the corners. */
 @media (max-width: 767px) {
-  .home-hero { min-height: 92svh; padding-top: 9rem; padding-bottom: 10rem; }
+  .home-hero { padding-top: clamp(5rem, 11svh, 7rem); }
   .vl-hero-timeline {
-    --tl-head: 2rem;
-    grid-template-rows: 0.8rem 2.1rem 1rem 1.4rem;
-    gap: 0.25rem 0;
-    padding: 0.45rem 0.45rem 0.55rem 0;
+    --tl-head: 2.4rem;
+    grid-template-rows: 0 1.1rem 1.2rem 1.2rem 3.4rem;
+    gap: 0.3rem 0;
+    padding: 0.45rem 0.5rem 0.55rem 0;
     border-radius: 0.9rem;
   }
-  .vl-tl-head svg { width: 0.85rem; height: 0.85rem; }
+  .vl-tl-bar { display: none; }
+  .vl-tl-playhead { top: 0.45rem; }
+  .vl-tl-plus { width: 1.1rem; height: 1.1rem; }
+  .vl-tl-snd { height: 1.1rem; }
   .vl-hero-card { width: 4.6rem; padding: 0.25rem; border-radius: 0.8rem; }
   .vl-hero-card img { border-radius: 0.55rem; }
-  .vl-hero-card--2 { top: 1.75rem; right: -0.5rem; }
+  .vl-hero-card--2 { top: 4.25rem; right: -0.5rem; }      /* lower than the Log in button */
   .vl-hero-card--3 { top: 2.25rem; bottom: auto; left: -0.5rem; --rot: -7deg; }
   .vl-hero-card--1, .vl-hero-card--4 { display: none; }
-  .vl-hero-heading { font-size: clamp(2.3rem, 10.5vw, 3.6rem); }
+  .vl-hero-heading { font-size: min(10.6vw, 4rem); }
+  .vl-hero-sub { font-size: 1rem; max-width: 22em; }
+  .vl-hero-cta { gap: 0.5rem; }
+  .vl-hero-cta .btn { font-size: clamp(0.825rem, 3.8vw, 1rem); padding-inline: 1em; gap: 0.45em; }
   .vl-trusted__slot { width: 2.8rem; height: 2.8rem; margin-left: -0.9rem; }
   .vl-trusted__label { font-size: 0.95rem; }
 }
@@ -656,250 +910,499 @@ a { color: inherit; }
   color: #fff;
 }
 
-/* ══════════════════════════ 03 · PERKS ══════════════════════════ */
-.vl-perks-section {
+/* ══════════════════════════ 03 · FEATURES ══════════════════════════
+   One clip stays on screen; move() in vlance.js puts the edits on it as the page scrolls. */
+@font-face {
+  font-family: 'TikTok Sans';
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/tiktok-sans-medium.ttf") format("truetype");
+}
+.vf {
   position: relative;
+  padding: clamp(1rem, 3vw, 3rem) 0 clamp(3rem, 7vw, 6rem);
   background: var(--bg);
-  padding: clamp(2rem, 5vw, 3rem) 0 clamp(2rem, 5vw, 3rem);
 }
-.vl-perks-container {
-  max-width: none;
-  width: 90vw;
-  margin: 0 auto;
-  padding: 0;
+.vf-step h2 {
+  margin: 0;
+  font-family: 'Instrument Serif', 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.vf-step > p, .vf-pin > p {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: clamp(1.0625rem, 1.35vw, 1.375rem);
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
-.vl-perks-bands {
-  display: flex;
-  flex-direction: column;
+.vf-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  --gap: clamp(2rem, 6vw, 6rem);
+  gap: var(--gap);
 }
-
-.vl-perk-band {
+.vf-steps { grid-column: 1; grid-row: 1; }
+.vf-stage {
+  grid-column: 2;
+  grid-row: 1;
   position: sticky;
   top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(3rem, 8vw, 7rem);
-  height: 74vh;
-  padding: clamp(2.5rem, 6vw, 5rem) var(--edge);
-  border-top: var(--line-w) solid var(--line);
-  background: var(--bg);
-  border-radius: 2rem;
-  overflow: hidden;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  pointer-events: none;
 }
-.vl-perk-band:first-child { border-top: none; }
-.vl-perk-band:nth-child(1) { z-index: 1; }
-.vl-perk-band:nth-child(2) { z-index: 2; }
-.vl-perk-band:nth-child(3) { z-index: 3; }
-.vl-perk-band:nth-child(4) { z-index: 4; }
-
-.vl-perk-band:nth-child(even) {
-  flex-direction: row-reverse;
-}
-
-@media (max-width: 768px) {
-  /* Cards fill ~99% of the viewport width; height shrink-wraps the content
-     so there is no dead space above the text. */
-  .vl-perks-container { width: 99vw; }
-  .vl-perks-bands { gap: 5px; }
-  .vl-perk-band {
-    height: auto;
-    /* Round top, near-square bottom, so the flush image reads as sitting on
-       the card's floor rather than in a pill. */
-    border-radius: 2rem 2rem 0.3rem 0.3rem;
-  }
-
-  /* Section backdrop matches the featured-testimonial panel below; the cards
-     themselves stay white (or red) on top of it. */
-  .vl-perks-section { background: var(--bg-panel); }
-}
-
-.vl-perk-band--dark {
-  background: var(--red);
-  border-top-color: transparent;
-}
-.vl-perk-band--dark + .vl-perk-band { border-top-color: transparent; }
-
-.vl-perk-text {
-  align-self: center;
-  margin-top: 3rem;
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 42rem;
+.vf-step {
+  min-height: 92svh;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 1.1rem;
+  gap: 1.4rem;
+  max-width: 34rem;
 }
-.vl-perk-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.92;
-  font-size: clamp(2rem, 5.4vw, 5.6rem);
+.vf-step[data-step="1"] { min-height: 100svh; }
+.vf-pin { display: contents; }
+.vf-step h2 { font-size: clamp(2.6rem, 4.7vw, 5rem); }
+
+/* the phone */
+.vf-phone {
+  --ph: min(76svh, 47rem);
+  position: relative;
+  height: var(--ph);
+  aspect-ratio: 9 / 16;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.vf-screen {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: 5.5% / 3.1%;
+  box-shadow: 0 3rem 6rem -2.5rem rgba(40, 34, 24, 0.45), 0 0.6rem 1.6rem -0.8rem rgba(40, 34, 24, 0.25);
+}
+.vf-pic { position: absolute; inset: 0; will-change: transform; }
+.vf-pic > * {
+  position: absolute;
+  inset: -2px;      /* a hair over its frame, so the dark behind it never shows as a line */
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  max-width: none;
+  object-fit: cover;
+}
+.vf-pic img { will-change: opacity; }
+
+/* captions on the video: drawn by the app's own code (captions-draw.js) */
+.vf-cap { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+
+/* the clip while it uploads: the whole picture goes from blurred to sharp as the circle fills, then the app's green tick */
+.vf-up {
+  --p: 0;
+  position: absolute;
+  inset: -2px;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  color: #fff;
+  font-size: 1.0625rem;
+  background: rgba(10, 10, 10, 0.32);
+  pointer-events: none;
+}
+.vf-up svg { width: 6.5rem; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.vf-up circle { rotate: -90deg; transform-origin: center; }
+.vf-up circle:first-child { stroke: rgba(255, 255, 255, 0.28); }
+.vf-up circle:nth-child(2) { stroke-dasharray: 100; stroke-dashoffset: 100; fill: rgba(74, 222, 128, 0); transition: fill 0.3s, stroke 0.3s; }
+.vf-up path { stroke: #05230f; stroke-width: 7; opacity: 0; transition: opacity 0.25s; }
+.vf-up b { position: absolute; top: calc(50% - 0.95rem); translate: 0 -50%; font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; transition: opacity 0.2s; }
+.vf-up.is-done svg { animation: vf-tick 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.vf-up.is-done circle:nth-child(2) { fill: #4ade80; stroke: #4ade80; }
+.vf-up.is-done path { opacity: 1; }
+.vf-up.is-done b { opacity: 0; }
+@keyframes vf-tick { from { scale: 0.6; } }
+
+.vf-progress {
+  position: absolute;
+  inset: auto 5% 3.2%;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+.vf-progress i { display: block; width: 100%; height: 100%; border-radius: 4px; background: #fff; transform-origin: left; }
+
+/* step 2: tags fly in around the video, then are pulled into it (move() in vlance.js) */
+.vf-tags span {
+  --s: 1;
+  position: absolute;
+  z-index: 2;
+  left: calc(50% + (var(--x) - 50) * var(--spread, 1) * 1%);
+  top: calc(var(--y) * 1%);
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.55em 0.95em;
+  border-radius: 10em;
+  background: rgba(226, 222, 211, 0.6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--fg);
+  font-size: calc(1.0625rem * var(--s));
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  color: #040000;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform, opacity;
 }
-.vl-perk-band--dark .vl-perk-title { color: rgba(255,255,255,0.82); }
-.vl-perk-sub {
-  margin: 0;
-  max-width: 46ch;
-  font-family: var(--font-mono);
-  font-size: clamp(1.15rem, 1.9vw, 1.8rem);
-  line-height: 1.5;
-  color: #7a7575;
+.vf-tags span:nth-child(3n) { background: rgba(10, 10, 10, 0.55); color: #fff; }
+.vf-tags svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* step 2: the app's timeline (its lanes, chips, picture over sound, "+" buttons), in the website's greys.
+   A still picture: nothing in it ever moves (the owner, 2026-12-21). */
+@font-face { font-family: 'Roboto App'; font-weight: 600; font-display: swap; src: url("fonts/roboto-semibold.ttf") format("truetype"); }
+.vf-tl { position: relative; display: grid; gap: 8px; font-family: 'Roboto App', 'Segoe UI', sans-serif; margin-top: 0.6rem; padding: 16px 16px 16px 12px; border-radius: 1.4rem; background: var(--bg-panel); }
+.vf-lane { display: grid; grid-template-columns: 22px 1fr; gap: 10px; height: 28px; }
+.vf-lane > div { position: relative; border-radius: 6px; background: rgba(255, 255, 255, 0.55); }
+.vf-plus { display: grid; place-items: center; align-self: center; height: 22px; border-radius: 6px; background: var(--bg-panel-2); color: #3a3a3a; }
+.vf-tl svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vf-chip {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #dcd8cc;
+  color: #3a3a3a;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.vl-perk-sub strong { color: #040000; font-weight: 400; }
-.vl-perk-band--dark .vl-perk-sub { color: rgba(255,255,255,0.65); }
+.vf-chip em { font-style: normal; }
+.vf-tl .vf-wave { position: absolute; inset: 50% 0 0; width: 100%; height: 50%; fill: currentColor; stroke: none; opacity: 0.35; }
+/* the clip, cut in two: picture on top, sound under it. The J-cut: the second sound starts under the first picture */
+.vf-lane--clip { height: 84px; }
+.vf-lane--clip > div { background: none; }
+.vf-lane--clip :is(u, s) { position: absolute; border-radius: 6px; }
+.vf-lane--clip u { top: 0; height: 52px; width: 49.7%; background: url("media/feature-anna-strip.webp") left / 201.2% 100%; }
+.vf-lane--clip u:nth-child(2) { right: 0; background-position: right; }
+.vf-lane--clip s { bottom: 0; height: 27px; background: #dcd8cc center / 100% 100% no-repeat; }
+.vf-lane--clip s:nth-child(3) { left: 0; right: 55.2%; }
+.vf-lane--clip s:nth-child(4) { left: 45.3%; right: 0; }      /* 0.33 s, the app's J-cut */
+.vf-head { position: absolute; top: 10px; bottom: 10px; left: calc(44px + (100% - 60px) * 0.204); width: 2px; margin-left: -1px; border-radius: 2px; background: var(--red); }
+.vf-head::before { content: ''; position: absolute; top: 0; left: 50%; width: 11px; height: 9px; translate: -50% 0; background: var(--red); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
-.vl-perk-img {
-  align-self: flex-end;
-  flex: 0 0 auto;
-  min-width: 0;
-  max-width: min(72%, 1040px);
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 1.75rem 1.75rem 0 0;
-  margin-bottom: calc(-1 * clamp(2.5rem, 6vw, 5rem));
+/* step 1: the app's Projects page (its folder shapes and sizes), in the website's colors.
+   Nothing in it moves or changes (the owner, 2026-12-21). */
+.vf-pjs { margin-top: 0.6rem; padding: 18px 16px 16px; border-radius: 1.4rem; background: var(--bg-panel); }
+.vf-pjs h3 { color: #b07c00; margin: 0 0 12px 6px; font-size: 17px; line-height: 22px; font-weight: 600; }
+.vf-pjs h3 i { margin-left: 9px; font-style: normal; font-size: 14px; font-weight: 500; color: var(--fg-dim); }
+.vf-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.vf-pj { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.vf-pj b { max-width: 100%; margin-top: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.vf-one { position: relative; display: block; width: 132px; height: 148px; isolation: isolate; }
+.vf-one::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 36px;
+  width: 132px;
+  height: 112px;
+  background: linear-gradient(#c9c3b5, #b5ae9e);
+  clip-path: path("M0 12Q0 0 12 0H46C54 0 55 9 64 9H120Q132 9 132 21V100Q132 112 120 112H12Q0 112 0 100Z");
 }
+.vf-one img {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 74px;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 6px;
+  translate: -50% 0;
+}
+.vf-flap { position: absolute; left: 0; top: 84px; width: 132px; height: 64px; }
+.vf-flap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#e9e5db, #d3cdbf);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='64'%3E%3Cpath d='M0 12Q0 0 12 0H46C54 0 55 10 64 10H120Q132 10 132 22V52Q132 64 120 64H12Q0 64 0 52Z'/%3E%3C/svg%3E") 0 0 / 132px 64px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='64'%3E%3Cpath d='M0 12Q0 0 12 0H46C54 0 55 10 64 10H120Q132 10 132 22V52Q132 64 120 64H12Q0 64 0 52Z'/%3E%3C/svg%3E") 0 0 / 132px 64px no-repeat;
+}
+.vf-flap i { position: absolute; z-index: 1; left: 10px; bottom: 9px; font-style: normal; font-size: 12px; font-weight: 500; line-height: 18px; color: #4b473f; }
 
-@media (max-width: 768px) {
-  .vl-perk-band,
-  .vl-perk-band:nth-child(even) {
-    --perk-img-pad: 0.75rem;
-    flex-direction: column;
-    align-items: flex-start;
-    /* Text + image sit as one bottom-anchored group; slack goes above the text. */
-    justify-content: flex-end;
-    text-align: left;
-    gap: 1.5rem;
-    /* No bottom padding: the image runs to the card's bottom edge. */
-    padding: clamp(2.5rem, 9vw, 3.5rem) var(--edge) 0;
+/* step 3: the app's caption library, every style on a picture from the clip */
+.vf-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem 0.6rem; margin-top: 0.6rem; padding: 0.8rem 0.8rem 0.9rem; border-radius: 1.4rem; background: var(--bg-panel); }
+.vf-looks :is(button, .vf-own) { min-width: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 0.875rem; text-align: center; white-space: nowrap; color: var(--fg-dim); }
+.vf-looks button { cursor: pointer; }
+.vf-looks :is(button, .vf-own) > span { position: relative; display: block; aspect-ratio: 1 / 1.12; margin-bottom: 0.45rem; border-radius: 0.8rem; overflow: hidden; }
+.vf-looks button > span { background: linear-gradient(rgba(10, 10, 10, 0.12), rgba(10, 10, 10, 0.5)), url("media/feature-anna-start.webp") 62% 38% / 165% auto; }
+.vf-looks canvas { position: absolute; left: 50%; top: 78%; translate: -50% -50%; }
+.vf-looks button[aria-pressed="true"], .vf-looks button:hover { color: var(--fg); }
+.vf-looks button[aria-pressed="true"] { font-weight: 600; }
+.vf-looks button[aria-pressed="true"] > span::after {
+  content: '';
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E") center / 0.8rem no-repeat;
+}
+.vf-looks button:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; border-radius: 0.8rem; }
+.vf-own > span { background: #dcd7ca; }
+.vf-own svg { position: absolute; inset: 0; width: 1.6rem; margin: auto; fill: none; stroke: var(--fg); stroke-width: 1.4; stroke-linecap: round; }
+
+@font-face { font-family: 'Roboto App'; font-weight: 500; font-display: swap; src: url("fonts/roboto-medium.ttf") format("truetype"); }
+/* step 4: the app itself, small: its sidebar (same names, order and icons) and its Projects page. A still picture too. */
+.vf-app { display: grid; grid-template-columns: 166px 1fr; margin-top: 0.6rem; padding: 8px; border-radius: 18px; background: var(--bg-panel); }
+.vf-rail { display: flex; flex-direction: column; gap: 1px; padding: 8px 8px 4px 0; font: 500 13px 'Roboto App', 'Segoe UI', sans-serif; color: #5d5a52; }
+.vf-rail b { font-weight: inherit; }
+.vf-word { padding: 0 9px 8px; font: 700 19px/24px VlanceRoboto, system-ui, sans-serif; color: var(--fg); }
+.vf-word i { font-style: normal; color: var(--red-bright); }
+.vf-rail small { height: 26px; padding: 0 9px; font-size: 11.5px; line-height: 28px; color: #8a867b; }
+.vf-ic + small { margin-top: 6px; }
+.vf-ic { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 9px; border-radius: 7px; }
+.vf-ic svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.vf-ic.is-find { margin-bottom: 4px; background: #fff; color: #8a867b; }
+.vf-ic.is-on { background: #e2ded3; color: var(--fg); }
+.vf-ic.is-on svg { color: var(--red-bright); }
+.vf-ic.is-new::after { content: ''; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--red-bright); }
+.vf-store { position: relative; height: 34px; margin-top: auto; padding-bottom: 6px; }
+.vf-store u { position: absolute; left: 34px; right: 9px; bottom: 3px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #6d695f 38%, #cfc9ba 38%); }
+.vf-page { min-width: 0; padding: 16px 14px 14px; border-radius: 12px; background: #fff; }
+.vf-page h3 { margin: 0 0 8px 6px; font-size: 14px; line-height: 20px; font-weight: 600; color: #b07c00; }
+.vf-page h3.is-done { margin-top: 18px; color: #21804a; }
+.vf-page h3 i { margin-left: 7px; font-style: normal; font-size: 12.5px; font-weight: 500; color: var(--fg-dim); }
+.vf-page .vf-grid { grid-template-columns: repeat(2, 1fr); }
+.vf-page .vf-one { zoom: 0.8; }
+.vf-page .vf-pj b { margin-top: 7px; font: 500 13px/18px 'Roboto App', 'Segoe UI', sans-serif; }
+
+/* step 5: the app's chat page comes up with the page and the clip glides into its player (move() in vlance.js).
+   Every size below is measured from the app's own chat; only the colors are the website's. */
+@font-face { font-family: 'Roboto App'; font-weight: 400; font-display: swap; src: url("fonts/roboto-regular.ttf") format("truetype"); }
+.vf-body { --talk: calc(100svh + 50px); }      /* the 50px: room over the title (the owner) */
+.vf-step[data-step="5"] { height: var(--talk); }
+.vf-talk { position: absolute; inset: 0 0 auto calc(-100% - var(--gap)); height: var(--talk); box-sizing: border-box; will-change: transform; display: flex; flex-direction: column; gap: clamp(0.8rem, 2.4svh, 1.6rem); padding: calc(5.4rem + 50px) 0 1.6rem; visibility: hidden; }
+.is-flying .vf-talk { visibility: visible; }
+.vf-talk h2 { margin: 0; font: 400 clamp(2.2rem, 3.7vw, 4rem)/0.98 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.025em; text-align: center; text-wrap: balance; }
+.vf-win {
+  --line: #ebe8e0;
+  --quiet: #8a867b;
+  flex: 1;
+  min-height: 0;
+  max-height: 46rem;
+  container-type: size;
+  display: grid;
+  grid-template-columns: 54px 300px minmax(0, 1fr) 320px;
+  padding: 8px 8px 8px 0;
+  border-radius: 18px;
+  background: var(--bg-panel-2);
+  box-shadow: 0 3rem 6rem -3rem rgba(40, 34, 24, 0.35);
+  font: 400 13px/1.17 'Roboto App', 'Segoe UI', sans-serif;
+  color: var(--fg);
+}
+.vf-win svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.vf-side { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; color: #5d5a52; }
+.vf-mark { width: 20px; height: 20px; margin: 5px 5px 20px; object-fit: contain; }
+.vf-si { display: grid; place-items: center; height: 28px; border-radius: 8px; }
+.vf-si svg { width: 14px; height: 14px; }
+.vf-si.is-find { position: relative; height: 32px; margin-bottom: 45px; color: var(--quiet); }
+.vf-si.is-find::after { content: ''; position: absolute; inset: auto 0 -9px; height: 1px; background: #d6d1c4; }
+.vf-si.is-inbox { margin-top: 41px; }
+.vf-si.is-on { color: var(--fg); }
+.vf-si.is-low { margin: auto 0 23px; }
+.vf-win > :not(.vf-side) { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: #fff; }
+.vf-win :is(h3, h4) { font: inherit; }
+.vf-win h3 { display: flex; align-items: center; flex: none; height: 44px; margin: 0; font-weight: 500; }
+
+.vf-rooms { padding: 0 12px 14px; border-radius: 10px 0 0 10px; }
+.vf-rooms h3 { margin: 0 -12px; padding: 0 17px 0 18px; box-shadow: inset 0 -1px var(--line); }
+.vf-rooms h3 span { display: flex; gap: 20px; margin-left: auto; color: #7b776c; }
+.vf-tabs { display: flex; gap: 6px; flex: none; padding: 10px 0 8px; }
+.vf-tabs b { height: 26px; padding: 0 9px; border-radius: 20px; background: #f6f4ef; font-weight: 500; line-height: 26px; white-space: nowrap; color: #6b675d; }
+.vf-tabs b:first-child { background: #e4e0d5; color: var(--fg); }
+.vf-rooms h4 { flex: none; margin: 10px 2px 8px; font-size: 11.5px; font-weight: 500; line-height: 16px; color: var(--quiet); }
+.vf-row { position: relative; display: flex; align-items: center; gap: 12px; flex: none; height: 78px; margin-bottom: 8px; padding: 0 12px; border-radius: 8px; background: #f8f6f2; }
+.vf-row.is-on { background: #ece9e1; }
+.vf-win .vf-one { flex: none; height: 146px; zoom: 0.28; }
+.vf-row p { flex: 1; min-width: 0; margin: 0; }
+.vf-row b { display: block; margin-bottom: 3px; padding-right: 62px; overflow: hidden; font-size: 13.5px; font-weight: 600; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; }
+.vf-row time { position: absolute; top: 10px; right: 12px; font-size: 11.5px; line-height: 16px; color: var(--quiet); }
+.vf-row small { display: flex; align-items: center; height: 15px; font-size: 12px; line-height: 15px; color: #6b675d; }
+.vf-row small span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.vf-row em { display: flex; align-items: center; gap: 6px; flex: none; height: 21px; margin-left: 10px; padding: 0 10px 0 7px; border-radius: 7px; background: #f8ecc4; font-size: 10.8px; font-style: normal; font-weight: 600; color: #8f6500; translate: 0 6px; }
+.vf-row em.is-done { background: #dcf0e2; color: #21804a; }
+.vf-row em::before { content: ''; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle, currentColor 2.8px, transparent 3.3px); box-shadow: inset 0 0 0 1.4px currentColor; }
+
+.vf-room { box-shadow: inset 1px 0 var(--line), inset -1px 0 var(--line); }
+.vf-room h3 { gap: 8px; padding: 0 14px 0 16px; box-shadow: inset 0 -1px var(--line); font-weight: 600; }
+.vf-win .vf-room h3 .vf-one { zoom: 0.2; width: 130px; margin-right: 10px; top: -10px; }
+.vf-room h3 svg { width: 14px; height: 14px; color: var(--quiet); }
+.vf-room h3 svg:last-child { width: 15px; height: 15px; margin-left: auto; }
+.vf-list { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: 8px 0 22px; letter-spacing: -0.01em; }
+.vf-day { display: flex; align-items: center; gap: 12px; flex: none; margin: 0 16px 2px; font-size: 12px; font-weight: 500; color: var(--quiet); }
+.vf-day::before, .vf-day::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.vf-msg { display: flex; align-items: flex-start; gap: 12px; flex: none; margin-top: 14px; padding: 2px 16px; }
+.vf-msg img { flex: none; width: 40px; height: 40px; margin-top: 1px; border-radius: 50%; }
+.vf-msg b { font-size: 13.5px; font-weight: 600; line-height: 20px; }
+.vf-msg time { margin-left: 8px; font-size: 11.5px; color: var(--quiet); }
+.vf-msg p { margin: 0; font-size: 14.5px; line-height: 21px; color: #2c2a26; }
+.vf-at { display: inline-block; height: 20px; margin-right: 8px; padding: 0 7px; border-radius: 5px; background: rgba(70, 211, 119, 0.2); color: #14733a; font-size: 13px; font-weight: 600; line-height: 20px; font-variant-numeric: tabular-nums; vertical-align: top; }
+.vf-compose { display: flex; align-items: center; gap: 12px; flex: none; height: 48px; margin: 6px 16px 18px; padding: 0 8px 0 10px; border-radius: 12px; background: #f8f6f2; box-shadow: inset 0 0 0 1px #e4e0d5; font-size: 15px; color: var(--quiet); }
+.vf-now { height: 26px; padding: 0 9px; border-radius: 7px; background: rgba(70, 211, 119, 0.2); box-shadow: inset 0 0 0 1px rgba(20, 115, 58, 0.22); font-size: 13px; font-weight: 600; line-height: 26px; font-variant-numeric: tabular-nums; color: #14733a; }
+.vf-compose > svg { width: 20px; height: 20px; margin: 0 3px 0 auto; color: #7b776c; }
+.vf-compose i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #e4e0d5; color: #5d5a52; }
+
+.vf-watch { padding: 0 16px 16px; border-radius: 0 10px 10px 0; }
+.vf-watch h3 { height: 50px; font-size: 14px; font-weight: 600; }
+.vf-watch h3 span { margin-left: auto; padding: 0 14px; border-radius: 8px; background: var(--fg); color: #fff; font-size: 13px; font-weight: 600; line-height: 30px; }
+.vf-player { flex: none; padding: 16px 16px 18px; border-radius: 12px; background: var(--bg-panel); }
+.vf-slot { height: clamp(13.5rem, 44cqh, 420px); aspect-ratio: 9 / 16; margin: 0 auto; }
+.vf-scrub { position: relative; height: 24px; margin: 18px 4px 0; }
+.vf-scrub :is(u, s) { position: absolute; top: 10px; height: 4px; border-radius: 4px; }
+.vf-scrub u { left: 0; width: max(0px, calc(var(--at, 0) * 100% - 7px)); background: var(--fg); }
+.vf-scrub s { right: 0; left: min(100%, calc(var(--at, 0) * 100% + 7px)); background: #cfc9ba; }
+.vf-scrub i { position: absolute; top: 3px; left: calc(var(--at, 0) * 100%); width: 4px; height: 18px; margin-left: -2px; border-radius: 4px; background: var(--fg); }
+.vf-scrub em { position: absolute; top: 50%; left: 65.2%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #2fb862; }
+.vf-keys { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; padding-top: 14px; font-size: 12.5px; color: #5d5a52; font-variant-numeric: tabular-nums; }
+.vf-win .vf-play { box-sizing: border-box; width: 42px; height: 42px; padding: 13px; border-radius: 50%; background: var(--fg); fill: #fff; stroke: none; }
+.vf-play path:last-child, .vf-play.is-on path:first-child { display: none; }
+.vf-play.is-on path:last-child { display: inline; }
+.vf-win .vf-dots { width: 20px; height: 20px; margin-left: 8px; fill: var(--fg); stroke: none; }
+.vf-watch h4 { display: flex; align-items: center; justify-content: space-between; flex: none; height: 42px; margin: 12px 0 0; font-size: 13.5px; font-weight: 500; }
+.vf-watch h4 svg { color: var(--quiet); }
+.vf-screen { transition: box-shadow 0.3s; }
+.vf-screen.is-docked { box-shadow: none; }
+@media (max-width: 1200px) { .vf-win { grid-template-columns: 54px 260px minmax(0, 1fr) 280px; } }      /* the app's own narrower columns */
+@media (min-width: 901px) and (max-width: 1080px) { .vf-win { grid-template-columns: 54px minmax(0, 1fr) 280px; } .vf-rooms { display: none !important; } .vf-room { border-radius: 10px 0 0 10px; } }
+
+
+@media (max-width: 900px) {
+  .vf-body { display: block; }
+  .vf-stage {
+    z-index: 2;
+    height: 56svh;
+    padding-top: 4.6rem;
+    margin-inline: calc(-1 * var(--edge));
+    overflow: hidden;
   }
-  .vl-perk-text {
-    margin-top: 0;
-    flex: 0 0 auto;
-  }
-  /* Near-bleed: a small inset on the sides only, flush with the card bottom.
-     aspect-ratio matches the source art so the box has no dead space above it. */
-  .vl-perk-img {
-    flex: 0 0 auto;
-    align-self: stretch;
-    width: calc(100% + (var(--edge) - var(--perk-img-pad)) * 2);
-    max-width: none;
-    height: auto;
-    aspect-ratio: 2710 / 2160;
-    max-height: 100%;
-    min-height: 0;
-    margin: 0 calc(-1 * (var(--edge) - var(--perk-img-pad)));
-    object-fit: contain;
-    object-position: center bottom;
-    border-radius: 0;
-  }
+  .vf-stage::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(var(--bg) 92%, transparent); }      /* hides the words under the clip */
+  .vf-phone { --ph: calc(56svh - 6rem); }
+  .vf-step { min-height: 62svh; max-width: none; justify-content: flex-start; padding-top: 1.5rem; gap: 0.9rem; }
+  .vf-step h2 { font-size: clamp(2.3rem, 10vw, 3.4rem); }
+  .vf-tags span { --spread: 0.78; font-size: calc(0.75rem * var(--s)); }
+  .vf { overflow-x: clip; }
+  .vf-up svg { width: 5rem; }
+  .vf-up b { top: calc(50% - 0.95rem); font-size: 1.125rem; }
+  .vf-looks { gap: 0.6rem 0.45rem; margin-top: 0; padding: 0.6rem; border-radius: 1rem; }
+  .vf-looks :is(button, .vf-own) { font-size: 0.6875rem; }
+  .vf-looks :is(button, .vf-own) > span { aspect-ratio: 1.25; margin-bottom: 0.2rem; border-radius: 0.6rem; }
+  .vf-looks button[aria-pressed="true"] > span::after { top: 0.3rem; right: 0.3rem; width: 1rem; height: 1rem; background-size: 0.6rem; }
+  .vf-tl { gap: 4px; margin-top: 0; padding: 10px 10px 10px 8px; border-radius: 1rem; }
+  .vf-lane { height: 20px; gap: 6px; grid-template-columns: 18px 1fr; }
+  .vf-plus { height: 18px; }
+  .vf-chip { padding: 0 5px; font-size: 10px; gap: 3px; }
+  .vf-tl svg { width: 11px; height: 11px; }
+  .vf-lane--clip { height: 58px; }
+  .vf-lane--clip u { height: 36px; }
+  .vf-lane--clip s { height: 18px; }
+  .vf-head { top: 5px; bottom: 5px; left: calc(32px + (100% - 42px) * 0.204); }
+  .vf-step[data-step="1"] { min-height: 62svh; }
+  .vf-body { padding-bottom: 44svh; }      /* the chat is taller than the clip's place: room for it before the page moves on */
+  .vf-step[data-step="5"] { height: calc(var(--talk) - 44svh); min-height: 0; padding: 0; }
+  .vf-body.is-flying .vf-stage { overflow: visible; }
+  .vf-talk { inset: 0 var(--edge) auto; padding: calc(4.8rem + 50px) 0 0.8rem; gap: 0.8rem; }
+  .vf-talk h2 { font-size: clamp(1.7rem, 7.6vw, 2.6rem); }
+  .vf-win { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 5px; }      /* the player on top, the chat under it */
+  .vf-win > :is(.vf-side, .vf-rooms), .vf-watch > :is(h3, h4), .vf-room h3, .vf-keys { display: none; }
+  .vf-watch { order: -1; padding: 0; border-radius: 13px 13px 0 0; }
+  .vf-player { padding: 10px 12px 6px; border-radius: 13px 13px 0 0; }
+  .vf-slot { height: 46cqh; }
+  .vf-scrub { margin-top: 6px; }
+  .vf-room { border-radius: 0 0 13px 13px; box-shadow: none; }
+  .vf-list { padding: 4px 0 8px; }
+  .vf-msg { gap: 10px; margin-top: 8px; padding: 0 12px; }
+  .vf-msg img { width: 34px; height: 34px; }
+  .vf-compose { height: 44px; margin: 2px 8px 8px; }
+  .vf-pjs { margin-top: 0; padding: 12px 10px 10px; }
+  .vf-one { zoom: 0.62; }
+  .vf-app { grid-template-columns: 40px 1fr; margin-top: 0; padding: 5px; border-radius: 1rem; }      /* the app's narrow sidebar: icons only */
+  .vf-rail { padding: 4px 5px 2px 0; gap: 2px; }
+  .vf-rail :is(.vf-word, small, .vf-ic b, .vf-store u) { display: none; }
+  .vf-ic { position: relative; height: 26px; justify-content: center; padding: 0; }
+  .vf-ic.is-new::after { position: absolute; top: 3px; right: 5px; }
+  .vf-page { padding: 8px 6px; border-radius: 0.75rem; }
+  .vf-page h3 { margin-bottom: 4px; font-size: 13px; }
+  .vf-page h3.is-done { margin-top: 6px; }
+  .vf-page .vf-one { zoom: 0.42; }
+  .vf-page .vf-pj b { margin-top: 3px; font-size: 11.5px; }
+  .vf-pj b { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vf *, .vf { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation: none !important; }
 }
 
 /* ═══════════════════ 04 · FEATURED TESTIMONIAL ═══════════════════ */
 .vl-featured-testimonial {
   position: relative;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: 52rem;
   background: var(--bg-panel);
-  border-bottom: var(--line-w) solid var(--line);
-  padding: clamp(4rem, 9vw, 7rem) 0;
 }
+/* a few other customers, tied together by ribbons of thin lines that weave behind the quotes; initQuoteFaces() in vlance.js */
+.vl-faces { position: absolute; inset: 0; pointer-events: none; }
+.vl-faces canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vl-faces img { position: absolute; left: 0; top: 0; aspect-ratio: 4 / 5; border-radius: 16% / 12.8%; object-fit: cover; box-shadow: 0 14px 30px -14px rgba(40, 34, 20, 0.35); will-change: transform; }
 .vl-featured-testimonial__grid {
-  max-width: 92rem;
-  margin: 0 auto;
+  position: relative;
+  width: min(68rem, 100vw - 24rem);
+  padding: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-}
-@media (max-width: 768px) {
-  .vl-featured-testimonial__grid { grid-template-columns: 1fr; }
+  gap: clamp(1rem, 1.6vw, 1.5rem);
 }
 .vl-featured-testimonial__card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2rem;
-  text-align: left;
-  background: var(--bg);
-  border: var(--line-w) solid var(--line);
-  border-radius: 2rem;
-  padding: clamp(2.75rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3rem);
-}
-
-/* Red spiral accent hung off a card corner — sits half on the card, half
-   outside it, above the card content, with a gentle continuous drift. The
-   keyframes repeat the base translate because they drive the same transform
-   property, which would otherwise drop the corner anchoring on frame one. */
-.vl-featured-testimonial__deco {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: clamp(110px, 13vw, 200px);
-  height: auto;
-  z-index: 3;
-  pointer-events: none;
-  /* Pushed as far right as it can go without being cut off: the only room
-     outside the card is the container gutter, which is exactly --edge, so the
-     overhang is that minus a hair. A percentage overhang instead would clip,
-     since the spiral scales with the viewport but the gutter doesn't. */
-  transform: translate(calc(var(--edge) - 0.5rem), 30%) rotate(4deg);
-  animation: vl-featured-deco-drift 9s ease-in-out infinite;
-}
-/* Deliberately tiny travel — a slow breath, not a wobble. */
-@keyframes vl-featured-deco-drift {
-  0%, 100% { transform: translate(calc(var(--edge) - 0.5rem), 30%) rotate(4deg); }
-  50%      { transform: translate(calc(var(--edge) - 0.5rem), 28%) rotate(2deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vl-featured-testimonial__deco { animation: none; }
+  justify-content: space-between;      /* the people line up at the bottom, however long the words are */
+  gap: 2.5rem;
+  padding: clamp(1.5rem, 2.2vw, 2.1rem);
+  border-radius: 1.4rem;
+  background: #fff;
 }
 .vl-featured-testimonial__quote {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  font-size: clamp(1.5rem, 3vw, 2.3rem);
-  line-height: 1.32;
+  font: 400 clamp(1.55rem, 2.1vw, 2.1rem)/1.32 'Roboto App', 'Segoe UI', sans-serif;
   color: var(--fg);
+  text-wrap: pretty;
 }
-.vl-featured-testimonial__author {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 1.1rem;
+.vl-featured-testimonial__author { font-family: 'Roboto App', 'Segoe UI', sans-serif; display: flex; align-items: center; gap: 0.9rem; }
+.vl-featured-testimonial__avatar { width: 3.25rem; height: 3.25rem; flex: none; border-radius: 50%; object-fit: cover; }
+.vl-featured-testimonial__name { display: block; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--fg); }
+.vl-featured-testimonial__role { display: block; font-size: 0.9rem; line-height: 1.35; color: var(--fg-dim); text-decoration: none; transition: color 0.15s; }
+.vl-featured-testimonial__role:hover { color: var(--fg); }
+@media (max-width: 1100px) {
+  .vl-featured-testimonial__grid { grid-template-columns: 1fr; }
 }
-.vl-featured-testimonial__avatar {
-  width: 5rem;
-  height: 5rem;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--red);
-  outline: var(--line-w) solid var(--line);
-  outline-offset: 3px;
-}
-.vl-featured-testimonial__name {
-  display: block;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--fg);
-}
-.vl-featured-testimonial__role {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  color: var(--fg-dim);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-.vl-featured-testimonial__role:hover {
-  color: var(--red);
+@media (max-width: 768px) {
+  .vl-featured-testimonial { padding: 12rem 0; }
+  .vl-featured-testimonial__grid { width: calc(100% - 2 * var(--edge)); }
 }
 
 /* ══════════════════ 05 · SERVICES / WORK SLIDER ══════════════════ */
@@ -1211,80 +1714,30 @@ a { color: inherit; }
   .vl-faq-answer p { padding-left: 1.3rem; padding-right: 1.3rem; }
 }
 
-/* ═══════════════════════ 07 · COMPARISON TABLE ═══════════════════════
-   Replaces the old 4 "bonus" cards. 3-column comparison (DIY / ordinary
-   editor / Vlance), one flat CSS grid — label column + 3 data columns, cells
-   flow in DOM order, no wrapper per column. No boxes or shadows anywhere;
-   each column instead gets a flat fill running the full height (white /
-   gray / red) via nth-child, since with zero row-gap the stacked cell
-   backgrounds read as one continuous band. Never scrolls: columns shrink
-   and text wraps at any width. */
-.vl-compare-section {
-  background: var(--bg);
-  padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(4rem, 8vw, 7rem);
-  border-bottom: var(--line-w) solid var(--line);
-}
-.vl-compare-heading {
-  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
-  max-width: 18ch;
-  margin-bottom: clamp(2rem, 5vw, 3.5rem) !important;
-}
+/* ═══════════════════════ 07 · WHY VLANCE ═══════════════════════
+   Plain text on the page. The only background is one soft panel behind the Vlance column. */
+.why { padding: clamp(4rem, 8vw, 7.5rem) 0; }
+.why h2 { margin: 0 0 clamp(2.5rem, 4.5vw, 4rem); font: 400 clamp(2.6rem, 4.7vw, 5rem)/0.98 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.025em; }
+.why h2 em { white-space: nowrap; }
+.why-row { display: grid; grid-template-columns: 1fr 1.5fr; }
+.why-row > * { display: flex; align-items: center; min-height: 5.25rem; margin: 0; padding-right: 2rem; font: 400 clamp(1.1rem, 1.45vw, 1.35rem)/1.3 var(--font-display); letter-spacing: -0.015em; color: var(--fg-dim); }
+.why-row > .why-us { gap: 1.1rem; padding: 0 2.5rem; background: var(--bg-panel); font-size: clamp(1.25rem, 1.8vw, 1.7rem); font-weight: 500; letter-spacing: -0.02em; color: var(--fg); }
+.why-us svg { flex: none; width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.why-head > * { padding-top: 0.75rem; color: var(--fg); }
+.why-head > .why-us { gap: 0; padding-top: 0.75rem; border-radius: 1.6rem 1.6rem 0 0; font: 700 1.75rem/1 VlanceRoboto, system-ui, sans-serif; letter-spacing: -0.03em; }
+.why-head i { font-style: normal; color: var(--red-bright); }
+.why-table::after { content: ''; display: block; width: 60%; height: 1.6rem; margin-left: auto; border-radius: 0 0 1.6rem 1.6rem; background: var(--bg-panel); }
 
-.vl-compare-table {
-  display: grid;
-  grid-template-columns: minmax(4.5rem, 0.8fr) repeat(3, minmax(4.5rem, 1fr));
-  column-gap: clamp(0.6rem, 2vw, 1.5rem);
-}
-
-.vl-compare-cell {
-  display: flex;
-  align-items: center;
-  padding: 1.5rem 1.4rem;
-  border-bottom: var(--line-w) solid var(--line);
-  font-family: var(--font-mono);
-  font-size: clamp(0.85rem, 1.3vw, 1.05rem);
-  font-weight: 400;
-  color: var(--fg-dim);
-}
-.vl-compare-cell--last { border-bottom: none; }
-
-.vl-compare-cell--label,
-.vl-compare-cell--head {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fg-faint);
-}
-.vl-compare-cell--head { align-items: flex-end; }
-.vl-compare-cell--label {
-  padding-left: 0;
-  color: var(--fg); /* row names (Turnaround, Consistency, …) read as black */
-}
-
-/* Column fills — 1st child of each row is the label, so data columns are
-   2nd/3rd/4th child, repeating every 4. "Edit it yourself" (4n+2) gets no
-   fill — same as the section background, same as the label column. Rounded
-   only on the outer corners: top on the header-row cell, bottom on the
-   last-row cell, so each fill reads as one rounded column, not stacked
-   rounded rectangles. */
-.vl-compare-table > *:nth-child(4n+3) { background: var(--bg-panel); }   /* Hire an ordinary editor */
-.vl-compare-table > *:nth-child(4n)   {                                  /* Hire Vlance */
-  background: var(--red);
-  color: #fff;
-  border-bottom-color: rgba(255, 255, 255, 0.25);
-}
-.vl-compare-table > .vl-compare-cell--head.vl-compare-cell--highlight { color: #fff; }
-
-.vl-compare-table > *:nth-child(3),
-.vl-compare-table > *:nth-child(4) {
-  border-top-left-radius: 1rem;
-  border-top-right-radius: 1rem;
-}
-.vl-compare-table > .vl-compare-cell--last:nth-child(4n+3),
-.vl-compare-table > .vl-compare-cell--last:nth-child(4n) {
-  border-bottom-left-radius: 1rem;
-  border-bottom-right-radius: 1rem;
+/* phones: each pair together, the old way small above our answer */
+@media (max-width: 768px) {
+  .why-table { display: grid; gap: 1.75rem; }
+  .why-table::after, .why-head { display: none; }
+  .why-row { grid-template-columns: 1fr; gap: 0.7rem; }
+  .why-row > * { min-height: 0; padding: 0; font-size: 1.05rem; }
+  .why-row > .why-us { align-items: flex-start; gap: 0.75rem; padding: 1.15rem 1.2rem; border-radius: 1.1rem; font-size: 1.3rem; }
+  .why-us svg { margin-top: 0.2rem; }
+  .why-row > p:first-child { display: block; }
+  .why-row > p:first-child::before { content: 'Yourself: '; color: var(--fg); }
 }
 
 
@@ -1489,64 +1942,6 @@ a { color: inherit; }
   .vl-pricing-heading { font-size: clamp(2.6rem, 15vw, 3.5rem); }
 }
 
-/* Phones: the 4-column table can't fit, so it shows the row names plus ONE
-   column at a time, picked with .vl-compare-switch (data-col on the table =
-   which nth-child column stays visible). Same fills/lines as desktop. */
-.vl-compare-switch { display: none; }
-
-@media (max-width: 640px) {
-  .vl-compare-switch {
-    display: flex;
-    gap: 0.3rem;
-    padding: 0.3rem;
-    margin-bottom: 1.5rem;
-    border-radius: 100em;
-    background: rgba(0, 0, 0, 0.06);
-  }
-  .vl-compare-opt {
-    flex: 1 1 auto; /* width follows the label, so "Ordinary editor" gets more room */
-    padding: 0.75em 1em;
-    border: 0;
-    border-radius: 100em;
-    background: none;
-    color: var(--fg-dim);
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
-  }
-  .vl-compare-opt.is-active { background: var(--fg); color: #fff; }
-  .vl-compare-opt.is-active[data-col="4"] { background: var(--red); }
-
-  .vl-compare-table {
-    grid-template-columns: minmax(6.5rem, 0.75fr) 1fr;
-    column-gap: 0.75rem;
-  }
-  .vl-compare-table > :nth-child(-n+4) { display: none; } /* header row */
-  .vl-compare-table[data-col="2"] > :nth-child(4n+3),
-  .vl-compare-table[data-col="2"] > :nth-child(4n),
-  .vl-compare-table[data-col="3"] > :nth-child(4n+2),
-  .vl-compare-table[data-col="3"] > :nth-child(4n),
-  .vl-compare-table[data-col="4"] > :nth-child(4n+2),
-  .vl-compare-table[data-col="4"] > :nth-child(4n+3) { display: none; }
-
-  .vl-compare-cell {
-    padding: 1.1rem 1rem;
-    font-size: 0.92rem;
-    line-height: 1.4;
-  }
-  .vl-compare-cell--label { padding-left: 0; font-size: 0.7rem; }
-  /* First visible data row gets the rounded top the header row had. */
-  .vl-compare-table > :nth-child(6),
-  .vl-compare-table > :nth-child(7),
-  .vl-compare-table > :nth-child(8) {
-    border-top-left-radius: 1rem;
-    border-top-right-radius: 1rem;
-  }
-}
-
 /* ══════════════════════════ 08 · CONTACT ══════════════════════════ */
 .vlance-contact-section {
   position: relative;
@@ -1700,3 +2095,82 @@ a { color: inherit; }
   .vlance-contact-avatar:nth-child(n+9) { display: none; }
 }
 
+
+/* Creator tunnel */
+.vl-wall {
+  position: relative;
+  margin: 0 var(--edge);
+  border-radius: clamp(1.25rem, 2.5vw, 2.2rem);
+  background: var(--bg-panel);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vl-wall__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3.25;
+  min-height: 14rem;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+.vl-wall__stage.is-drag { cursor: grabbing; }
+.vl-wall__caption {
+  position: absolute;
+  inset: auto 5% 24%;
+  margin: 0;
+  text-align: center;
+  color: #41403b;
+  font-size: clamp(0.8125rem, 1.4vw, 1.625rem);
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+/* Stationary, feathered edge blur for both renderers. No motion trails. */
+.vl-wall::before, .vl-wall::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: min(9%, 9rem);
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(clamp(2px, 0.3vw, 5px));
+  backdrop-filter: blur(clamp(2px, 0.3vw, 5px));
+  mask-image: linear-gradient(var(--direction), #000, transparent);
+}
+.vl-wall::before { left: 0; --direction: to right; }
+.vl-wall::after { right: 0; --direction: to left; }
+.vl-wall__stage:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; border-radius: inherit; }
+.vl-wall__stage canvas { display: block; width: 100%; height: 100%; }
+.vl-wall__card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: left center;
+  max-width: none;
+  object-fit: cover;
+  border-radius: 4%;
+  pointer-events: none;
+  will-change: transform;
+}
+.vl-wall__card[hidden] { display: none; }
+@media (max-width: 767px) {
+  .vl-wall__stage { aspect-ratio: 2; }
+  .vl-wall__caption { bottom: 19%; }
+}
+
+/* The tall outer portraits flank the buttons while the center stays clear. */
+.home-hero > .container { position: relative; z-index: 2; width: 100%; }
+.home-hero > .vl-wall {
+  z-index: 1;
+  margin: -4.5vw 0 0;
+  border-radius: 0;
+  background: transparent;
+  flex: 0 0 auto;
+}
+@media (max-width: 767px) {
+  .home-hero > .vl-wall { margin-top: 0; }
+  .home-hero > .vl-wall .vl-wall__stage { aspect-ratio: 1.5; }
+}
