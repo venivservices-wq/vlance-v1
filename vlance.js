@@ -53,11 +53,19 @@ if (siteMenu && siteHero) {
   }
   window.addEventListener('scroll', markSection, { passive: true });
   window.addEventListener('resize', markSection);
-  new IntersectionObserver(([entry]) => {
-    siteMenu.hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
+  // On phones it waits until "How it works" is over too, so the clip and its options get the whole screen.
+  const phoneLayout = matchMedia('(max-width: 900px), (max-width: 960px) and (max-height: 560px)');
+  const siteFeatures = document.querySelector('#features');
+  const placeMenu = () => {
+    const above = phoneLayout.matches && siteFeatures ? siteFeatures : siteHero;
+    siteMenu.hidden = above.getBoundingClientRect().bottom > 2;      // 2px of slack: "How it works" stops exactly where the hero ends
     if (siteMenu.hidden) closeMenu();
     else markSection();
-  }, { rootMargin: '-2px 0px 0px' }).observe(siteHero);      // 2px of slack: "How it works" stops exactly where the hero ends
+  };
+  const menuWatch = new IntersectionObserver(placeMenu, { rootMargin: '-2px 0px 0px' });
+  menuWatch.observe(siteHero);
+  if (siteFeatures) menuWatch.observe(siteFeatures);
+  phoneLayout.addEventListener('change', placeMenu);
 }
 
 // ─── Smooth scroll (anchor links) ─────────────────────────────────────────────
