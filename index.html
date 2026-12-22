@@ -363,6 +363,7 @@
     <div class="container">
       <h2 class="vl-pricing-heading">Simple <em>pricing.</em></h2>
 
+      <div class="vl-pricing-swipe">
       <div class="vl-pricing-grid" data-reveal>
         <div class="vl-price-card">
           <div class="vl-price-tile">
@@ -459,18 +460,22 @@
           </div>
         </div>
       </div>
+      <!-- phones only: the arrow of "Our work" over the edge of the next plan; it goes away at the last one -->
+      <div class="work-arrows vl-price-next"><button type="button" aria-label="Next plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+      </div>
 
       <div class="vl-details">
         <button class="vl-details-toggle" type="button" aria-expanded="false" aria-controls="pricing-details">See full details</button>
         <div class="vl-details-body" id="pricing-details"><div>
 
           <div class="vl-details-block">
-            <table class="vl-table vl-table--cost" aria-label="What a video costs" aria-describedby="vl-cost-note">
+            <h3 class="vl-cost-heading" id="vl-cost-title">Credits per video</h3>
+            <table class="vl-table vl-table--cost" aria-labelledby="vl-cost-title" aria-describedby="vl-cost-note">
               <thead>
                 <tr>
                   <th scope="col">Footage length</th>
-                  <th scope="col">With voiceover</th>
-                  <th scope="col">Without voiceover</th>
+                  <th scope="col">With <span>voiceover</span></th>
+                  <th scope="col">Without <span>voiceover</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -483,9 +488,9 @@
           </div>
 
           <div class="vl-details-block">
-            <h3>Compare plans</h3>
-            <table class="vl-table vl-table--plans">
-              <thead><tr><td></td><th scope="col">Free trial</th><th scope="col">100 credits</th><th scope="col">200 credits</th><th scope="col">300 credits</th></tr></thead>
+            <h3 id="vl-plans-title">Compare plans</h3>
+            <table class="vl-table vl-table--plans" aria-labelledby="vl-plans-title">
+              <thead><tr><td></td><th scope="col">Free <span>trial</span></th><th scope="col">100 <span>credits</span></th><th scope="col">200 <span>credits</span></th><th scope="col">300 <span>credits</span></th></tr></thead>
               <tbody>
                 <tr><th scope="row">Price</th><td>$0</td><td>$195</td><td>$350</td><td>$525</td></tr>
                 <tr><th scope="row">Talking-head videos</th><td>1</td><td>50</td><td>100</td><td>150</td></tr>
@@ -507,10 +512,10 @@
               <thead>
                 <tr>
                   <th scope="col">Editing feature</th>
-                  <th scope="col">Free trial</th>
-                  <th scope="col">100 credits</th>
-                  <th scope="col">200 credits</th>
-                  <th scope="col">300 credits</th>
+                  <th scope="col">Free <span>trial</span></th>
+                  <th scope="col">100 <span>credits</span></th>
+                  <th scope="col">200 <span>credits</span></th>
+                  <th scope="col">300 <span>credits</span></th>
                 </tr>
               </thead>
               <tbody>

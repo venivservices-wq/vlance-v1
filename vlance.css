@@ -1845,6 +1845,7 @@ em.vl-ht-line { font-style: italic; }
 .vl-details-body > div { min-height: 0; overflow: hidden; }
 .vl-details-block { padding-top: clamp(2.25rem, 4vw, 4rem); font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; color: var(--fg); }
 .vl-details-block h3 { margin: 0 0 0.75rem; color: var(--fg); font: 500 1.375rem/1.3 var(--font-display); letter-spacing: -0.025em; }
+.vl-details-block .vl-cost-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .vl-details-note { margin: 1rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--fg-dim); }
 
 /* a plain table: text and a thin line under every row (the owner asked for the lines) */
@@ -1869,8 +1870,13 @@ em.vl-ht-line { font-style: italic; }
   .vl-price-group { padding-inline: 0.5rem; }
 }
 @media (max-width: 1180px) { .vl-pricing-grid { grid-template-columns: 1fr 1fr; } .vl-price-card { margin-bottom: 0.9rem; } }
+.vl-price-next { display: none; }
 /* phones: the plans sit side by side and you swipe; the edge of the next one shows */
 @media (max-width: 680px) {
+  .vl-pricing-swipe { position: relative; }
+  .vl-price-next { display: flex; position: absolute; z-index: 1; top: 8.1rem; right: calc(0.5rem - var(--edge)); translate: 0 -50%; transition: opacity 0.2s, visibility 0.2s; }
+  .vl-price-next.is-end { opacity: 0; visibility: hidden; }
+  .vl-price-next button, .vl-price-next button:hover { width: 2.75rem; height: 2.75rem; background: var(--bg-panel-2); }
   .vl-pricing-grid {
     grid-template-columns: repeat(4, min(80vw, 21rem));
     column-gap: 0.625rem;
@@ -1887,27 +1893,76 @@ em.vl-ht-line { font-style: italic; }
   .vl-price-tile { min-height: 15rem; }
 }
 @media (max-width: 768px) {
-  .vl-table { font-size: 0.9375rem; }
-  .vl-table tr > * { padding: 0.9rem 0.75rem 0.9rem 0; }
-  .vl-table--cost { font-size: clamp(0.8125rem, 3.7vw, 0.9375rem); }
-  .vl-table--cost th:first-child { width: 37%; }
-  .vl-table--cost tr > * { padding-right: 0.375rem; text-wrap: balance; }
-  .vl-table--cost tr > :last-child { padding-right: 0; }
-  .vl-table--included { font-size: clamp(0.8125rem, 3.6vw, 0.9375rem); }
-  .vl-table--included th:first-child { width: 38%; text-wrap: pretty; }
-  .vl-table--included tr > :not(:first-child) { text-align: center; padding-inline: 0; }
-  .vl-table--included thead th { font-size: clamp(0.75rem, 3.15vw, 0.9375rem); text-wrap: balance; }
-  .vl-included { margin-inline: auto; }
-  /* the plans: the name of each row sits above its four values */
-  .vl-table--plans, .vl-table--plans tbody, .vl-table--plans thead { display: block; }
-  .vl-table--plans tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
-  .vl-table--plans tbody tr > * { border: 0; }
-  .vl-table--plans tr > * { padding-right: 0.25rem; }
-  .vl-table--plans thead td { display: none; }
-  .vl-table--plans thead th { white-space: normal; }
-  .vl-table--plans thead th:first-child { width: auto; }
-  .vl-table--plans tbody td { padding-top: 0.15rem; }
-  .vl-table--plans tbody th:first-child { grid-column: 1 / -1; width: auto; padding-bottom: 0.1rem; font-size: 0.875rem; font-weight: 400; color: #77736a; }
+  /* Clip the accordion animation without creating a scroll container for the sticky headers. */
+  .vl-details-body > div { overflow: clip; }
+  .vl-details-block { padding-top: 2rem; }
+  .vl-details-block + .vl-details-block { padding-top: 2.75rem; }
+  .vl-details-block h3 { margin-bottom: 1rem; }
+  .vl-details-block .vl-cost-heading { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .vl-table {
+    --vl-table-divider: rgb(10 10 10 / 7%);
+    --vl-table-heading: rgb(10 10 10 / 4%);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .vl-table tr > * { padding: 0.85rem 0.25rem; vertical-align: middle; }
+  .vl-table tbody tr > * { border-bottom-color: var(--vl-table-divider); }
+  .vl-table thead th { background: var(--vl-table-heading); }
+  .vl-table thead tr > * { padding-block: 0.75rem; vertical-align: middle; }
+  .vl-table thead span { display: block; }
+  .vl-table--cost th:first-child { width: 40%; padding-inline-start: 0.65rem; }
+  .vl-table--cost thead th:first-child { border-radius: 0.55rem 0 0 0.55rem; }
+  .vl-table--cost thead th:last-child { border-radius: 0 0.55rem 0.55rem 0; }
+  .vl-table--cost tr > :not(:first-child) { text-align: center; }
+  .vl-details-note { margin-top: 0.9rem; }
+
+  /* Give the feature names their own line so both tables use four equal plan columns. */
+  :is(.vl-table--plans, .vl-table--included),
+  :is(.vl-table--plans, .vl-table--included) > :is(thead, tbody) { display: block; }
+  :is(.vl-table--plans, .vl-table--included) thead {
+    --vl-plan-header-top: calc(var(--menu-top) + 3.25rem);
+    position: sticky;
+    top: var(--vl-plan-header-top);
+    z-index: 2;
+    background: var(--bg);
+  }
+  :is(.vl-table--plans, .vl-table--included) thead.is-pinned::before {
+    content: "";
+    position: absolute;
+    inset-inline: calc(-1 * var(--edge));
+    bottom: 100%;
+    height: calc(var(--vl-plan-header-top) + 1px);
+    background: var(--bg);
+    pointer-events: none;
+  }
+  :is(.vl-table--plans, .vl-table--included) thead.is-pinned {
+    box-shadow: 0 0.3rem var(--bg);
+  }
+  :is(.vl-table--plans, .vl-table--included) tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: clamp(0.25rem, 1.5vw, 0.65rem);
+  }
+  :is(.vl-table--plans, .vl-table--included) tbody tr { border-bottom: 1px solid var(--vl-table-divider); }
+  :is(.vl-table--plans, .vl-table--included) thead tr > :first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :is(.vl-table--plans, .vl-table--included) thead th { border-radius: 0.55rem; text-align: center; white-space: normal; }
+  :is(.vl-table--plans, .vl-table--included) tbody tr > * { border-bottom: 0; }
+  :is(.vl-table--plans, .vl-table--included) tbody th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 0.85rem 0.25rem 0;
+    color: var(--fg);
+    font-weight: 600;
+  }
+  :is(.vl-table--plans, .vl-table--included) tbody td { padding: 0.4rem 0.1rem 0.85rem; text-align: center; }
+  .vl-table td :is(svg, .vl-included) { margin-inline: auto; }
 }
 
 /* ══════════════════════════ 08 · CONTACT ══════════════════════════ */
