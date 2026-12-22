@@ -571,19 +571,57 @@ function initPriceTiles() {
   new ResizeObserver(measure).observe(document.querySelector('.vl-pricing-grid'));
 }
 
+// ─── Pricing on phones: the arrow that shows there are more plans to the right ───
+function initPriceSwipe() {
+  const grid = document.querySelector('.vl-pricing-grid'), next = document.querySelector('.vl-price-next');
+  if (!grid || !next) return;
+  const mark = () => next.classList.toggle('is-end', grid.scrollLeft > grid.scrollWidth - grid.clientWidth - 8);
+  next.addEventListener('click', () => {
+    const step = grid.children[1].offsetLeft - grid.children[0].offsetLeft;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    grid.scrollBy({ left: step, behavior: calm ? 'instant' : 'smooth' });
+  });
+  grid.addEventListener('scroll', mark, { passive: true });
+  new ResizeObserver(mark).observe(grid);
+}
+
 // ─── Pricing: the full details that open below the cards ──────────────────────
 function initPricingDetails() {
   const details = document.querySelector('.vl-details');
   if (!details) return;
   const toggle = details.querySelector('.vl-details-toggle'), body = details.querySelector('.vl-details-body');
+  const planHeaders = body.querySelectorAll(':is(.vl-table--plans, .vl-table--included) thead');
+  const mobile = window.matchMedia('(max-width: 768px)');
+  let scrollFrame = 0;
+
+  // Only cover the space above a header once it has moved down over its own rows.
+  function updatePlanHeaders() {
+    scrollFrame = 0;
+    const openOnMobile = mobile.matches && details.classList.contains('is-open');
+    for (const header of planHeaders) {
+      const pinned = openOnMobile &&
+        header.getBoundingClientRect().top > header.parentElement.getBoundingClientRect().top + 0.5;
+      header.classList.toggle('is-pinned', pinned);
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (mobile.matches && details.classList.contains('is-open') && !scrollFrame) {
+      scrollFrame = requestAnimationFrame(updatePlanHeaders);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', updatePlanHeaders);
   toggle.addEventListener('click', () => {
     const open = details.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.firstChild.textContent = open ? 'Hide full details' : 'See full details';
+    updatePlanHeaders();
   });
   // everything below has moved, so the scroll animations there measure again
   body.addEventListener('transitionend', e => {
-    if (e.target === body && e.propertyName === 'grid-template-rows' && typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+    if (e.target !== body || e.propertyName !== 'grid-template-rows') return;
+    updatePlanHeaders();
+    if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
   });
 }
 
@@ -1583,7 +1621,7 @@ const WORK_VIDEOS = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'me
 function initWork() {
   const strip = document.querySelector('.work-strip');
   if (!strip) return;
-  const cards = [...strip.children], arrows = [...document.querySelectorAll('.work-arrows button')];
+  const cards = [...strip.children], arrows = [...document.querySelectorAll('.work .work-arrows button')];
 
   // the strip: arrows, and dragging with a mouse (touch and trackpads scroll it by themselves)
   const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
@@ -1732,6 +1770,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCreatorCount();
   initFaqAccordion();
   initPriceTiles();
+  initPriceSwipe();
   initPricingDetails();
   initFeatures();
   initQuoteFaces();
