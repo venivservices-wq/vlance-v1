@@ -264,21 +264,31 @@ a { color: inherit; }
 .vl-menu-login:is(:hover, :focus-visible) { background: #33322f; }
 .vl-menu :focus-visible, .vl-menu-login:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .vl-menu :is(a, button):active, .vl-menu-login:active { scale: 0.97; }
-@media (max-width: 40rem) {
+@media (max-width: 960px) {
+  :root { --menu-top: max(0.5rem, env(safe-area-inset-top)); }
   .vl-menu, .vl-menu-login { font-size: 0.9rem; }
   .vl-menu:not([hidden]) {
-    width: min(23rem, 100% - 1.5rem);
+    top: var(--menu-top);
+    width: min(21rem, 100% - 1.5rem);
     flex-wrap: wrap;
-    padding-left: 1.125rem;
+    padding: 0.1875rem 0.1875rem 0.1875rem 1rem;
     gap: 0.25rem;
   }
-  .vl-menu .vl-brand { margin-right: auto; }
+  .vl-menu:has([aria-expanded="true"]) {
+    max-height: calc(100svh - var(--menu-top) - max(0.5rem, env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 1.5rem;
+    background: #fcfbf8;
+  }
+  .vl-menu .vl-brand { margin-right: auto; font-size: 1.25rem; }
+  .vl-menu .vl-brand, .vl-menu-toggle, .vl-menu-login { min-height: 2.5rem; }
   .vl-menu .vl-brand::after, .vl-menu-links::before { display: none; }
-  .vl-menu-login { padding-inline: 1rem; gap: 0.4rem; }
+  .vl-menu-login { padding-inline: 0.875rem; gap: 0.4rem; }
   .vl-menu-toggle {
     display: flex;
     gap: 0.5rem;
-    padding: 0 0.75rem;
+    padding: 0 0.625rem;
     border: 0;
     color: inherit;
     background: transparent;
@@ -716,7 +726,8 @@ em.vl-ht-line { font-style: italic; }
 }
 /* Phones: only the two top cards, small, tucked into the corners. */
 @media (max-width: 767px) {
-  .home-hero { padding-top: clamp(5rem, 11svh, 7rem); }
+  .home-hero { padding-top: max(5rem, 9svh); min-height: min(100svh, 176vw); }
+  .home-hero__content { top: 0; gap: clamp(1rem, 2.6svh, 1.5rem); }
   .vl-hero-timeline {
     --tl-head: 2.4rem;
     grid-template-rows: 0 1.1rem 1.2rem 1.2rem 3.4rem;
@@ -733,12 +744,23 @@ em.vl-ht-line { font-style: italic; }
   .vl-hero-card--2 { top: 4.25rem; right: -0.5rem; }      /* lower than the Log in button */
   .vl-hero-card--3 { top: 2.25rem; bottom: auto; left: -0.5rem; --rot: -7deg; }
   .vl-hero-card--1, .vl-hero-card--4 { display: none; }
-  .vl-hero-heading { font-size: min(10.6vw, 4rem); }
+  .vl-hero-heading { font-size: min(11.6vw, (100vw - 3.5rem) / 7.3, 4rem); }
   .vl-hero-sub { font-size: 1rem; max-width: 22em; }
   .vl-hero-cta { gap: 0.5rem; }
-  .vl-hero-cta .btn { font-size: clamp(0.825rem, 3.8vw, 1rem); padding-inline: 1em; gap: 0.45em; }
+  .vl-hero-cta .btn { font-size: clamp(0.85rem, 3.7vw, 1rem); padding-inline: 0.95em; gap: 0.4em; }
   .vl-trusted__slot { width: 2.8rem; height: 2.8rem; margin-left: -0.9rem; }
   .vl-trusted__label { font-size: 0.95rem; }
+}
+@media (max-width: 459px) {
+  .vl-hero-cta .btn--primary svg { display: none; }
+}
+@media (max-width: 374px) {
+  .vl-hero-cta { width: min(100%, 17rem); }
+  .vl-hero-cta .btn { width: 100%; font-size: 0.925rem; }
+}
+@media (min-width: 768px) and (max-width: 960px) and (orientation: portrait) {
+  .home-hero { min-height: min(100svh, 112vw); }
+  .vl-hero-heading { font-size: 10.5vw; }
 }
 
 /* ══════════════════════ 02 · CLIENT CAROUSEL / FACE WALL ══════════════════════ */
@@ -986,7 +1008,6 @@ em.vl-ht-line { font-style: italic; }
   container-type: size;
   overflow: hidden;
   border-radius: 5.5% / 3.1%;
-  box-shadow: 0 3rem 6rem -2.5rem rgba(40, 34, 24, 0.45), 0 0.6rem 1.6rem -0.8rem rgba(40, 34, 24, 0.25);
 }
 .vf-pic { position: absolute; inset: 0; will-change: transform; }
 .vf-pic > * {
@@ -1211,7 +1232,6 @@ em.vl-ht-line { font-style: italic; }
   padding: 8px 8px 8px 0;
   border-radius: 18px;
   background: var(--bg-panel-2);
-  box-shadow: 0 3rem 6rem -3rem rgba(40, 34, 24, 0.35);
   font: 400 13px/1.17 'Roboto App', 'Segoe UI', sans-serif;
   color: var(--fg);
 }
@@ -1285,56 +1305,88 @@ em.vl-ht-line { font-style: italic; }
 .vf-win .vf-dots { width: 20px; height: 20px; margin-left: 8px; fill: var(--fg); stroke: none; }
 .vf-watch h4 { display: flex; align-items: center; justify-content: space-between; flex: none; height: 42px; margin: 12px 0 0; font-size: 13.5px; font-weight: 500; }
 .vf-watch h4 svg { color: var(--quiet); }
-.vf-screen { transition: box-shadow 0.3s; }
-.vf-screen.is-docked { box-shadow: none; }
 @media (max-width: 1200px) { .vf-win { grid-template-columns: 54px 260px minmax(0, 1fr) 280px; } }      /* the app's own narrower columns */
 @media (min-width: 901px) and (max-width: 1080px) { .vf-win { grid-template-columns: 54px minmax(0, 1fr) 280px; } .vf-rooms { display: none !important; } .vf-room { border-radius: 10px 0 0 10px; } }
 
 
-@media (max-width: 900px) {
-  .vf-body { display: block; }
-  .vf-stage {
-    z-index: 2;
-    height: 56svh;
-    padding-top: 4.6rem;
-    margin-inline: calc(-1 * var(--edge));
-    overflow: hidden;
+@media (max-width: 900px), (max-width: 960px) and (max-height: 560px) {
+  .vf { overflow-x: clip; padding-top: 0; }
+  .vf-body {
+    --clearance: calc(var(--menu-top) + 3.875rem);
+    --clip-height: min(43svh, 100vw, 28rem, max(34svh, 100svh - 25rem));
+    --stage-height: calc(var(--clearance) + var(--clip-height));
+    --talk: max(100svh, 33rem);
+    display: block;
+    /* Reserve the part of the chat below the sticky preview. */
+    padding-bottom: calc(var(--talk) - var(--stage-height));
   }
-  .vf-stage::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(var(--bg) 92%, transparent); }      /* hides the words under the clip */
-  .vf-phone { --ph: calc(56svh - 6rem); }
-  .vf-step { min-height: 62svh; max-width: none; justify-content: flex-start; padding-top: 1.5rem; gap: 0.9rem; }
-  .vf-step h2 { font-size: clamp(2.3rem, 10vw, 3.4rem); }
-  .vf-tags span { --spread: 0.78; font-size: calc(0.75rem * var(--s)); }
-  .vf { overflow-x: clip; }
-  .vf-up svg { width: 5rem; }
-  .vf-up b { top: calc(50% - 0.95rem); font-size: 1.125rem; }
-  .vf-looks { gap: 0.6rem 0.45rem; margin-top: 0; padding: 0.6rem; border-radius: 1rem; }
-  .vf-looks :is(button, .vf-own) { font-size: 0.6875rem; }
+  .vf-stage {
+    height: var(--stage-height);
+    padding-top: var(--clearance);
+    margin-inline: calc(-1 * var(--edge));
+    pointer-events: auto; /* don't tap a caption option scrolled underneath */
+  }
+  /* The fade starts below the entire video, so a passing card can't show through it. */
+  .vf-stage::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -0.875rem;
+    background: linear-gradient(var(--bg) calc(100% - 0.875rem), transparent);
+  }
+  .vf-phone { --ph: var(--clip-height); }
+  .vf-screen { isolation: isolate; }
+  .vf-cap { scale: 1.28; transform-origin: 50% 77%; }
+  .vf-step, .vf-step[data-step="1"] {
+    min-height: calc(100svh - var(--stage-height) + 2rem);
+    max-width: 29rem;
+    margin-inline: auto;
+    justify-content: flex-start;
+    text-align: center;
+    padding: clamp(1rem, 2.5svh, 1.5rem) 0 3.5rem;
+    gap: clamp(0.625rem, 1.5svh, 1rem);
+  }
+  .vf-step h2 { font-size: clamp(1.8rem, 8.75vw, 2.625rem); }
+  .vf-step > p, .vf-pin > p { font-size: 1rem; line-height: 1.35; text-wrap: balance; }
+  .vf-step :is(.vf-pjs, .vf-tl, .vf-app) { text-align: left; }
+  .vf-tags span {
+    font-size: 0.75rem;
+    padding: 0.55em 0.8em;
+    background: rgb(239 236 227 / 96%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .vf-tags span:nth-child(3n) { background: rgb(24 23 21 / 94%); }
+  .vf-up { font-size: clamp(0.8125rem, 10cqw, 1rem); gap: 0.5rem; }
+  .vf-up svg { width: min(53cqw, 5rem); }
+  .vf-up b { top: calc(50% - 0.875rem); font-size: min(14cqw, 1.125rem); }
+  .vf-looks { align-items: start; gap: 0.6rem 0.45rem; margin-top: 0; padding: 0.6rem; border-radius: 1rem; }
+  .vf-looks button { scroll-margin-top: calc(var(--stage-height) + 1rem); }
+  .vf-looks :is(button, .vf-own) { font-size: clamp(0.6875rem, 3vw, 0.8125rem); white-space: normal; line-height: 1.2; text-wrap: balance; }
   .vf-looks :is(button, .vf-own) > span { aspect-ratio: 1.25; margin-bottom: 0.2rem; border-radius: 0.6rem; }
   .vf-looks button[aria-pressed="true"] > span::after { top: 0.3rem; right: 0.3rem; width: 1rem; height: 1rem; background-size: 0.6rem; }
   .vf-tl { gap: 4px; margin-top: 0; padding: 10px 10px 10px 8px; border-radius: 1rem; }
   .vf-lane { height: 20px; gap: 6px; grid-template-columns: 18px 1fr; }
   .vf-plus { height: 18px; }
-  .vf-chip { padding: 0 5px; font-size: 10px; gap: 3px; }
-  .vf-tl svg { width: 11px; height: 11px; }
+  .vf-chip { display: block; text-overflow: ellipsis; padding: 0 4px; font-size: 10px; line-height: 20px; }
+  .vf-tl svg:not(.vf-wave) { width: 11px; height: 11px; vertical-align: middle; }
+  .vf-chip :is(em, svg:not(.vf-wave)) { margin-right: 3px; }
   .vf-lane--clip { height: 58px; }
   .vf-lane--clip u { height: 36px; }
   .vf-lane--clip s { height: 18px; }
   .vf-head { top: 5px; bottom: 5px; left: calc(32px + (100% - 42px) * 0.204); }
-  .vf-step[data-step="1"] { min-height: 62svh; }
-  .vf-body { padding-bottom: 44svh; }      /* the chat is taller than the clip's place: room for it before the page moves on */
-  .vf-step[data-step="5"] { height: calc(var(--talk) - 44svh); min-height: 0; padding: 0; }
-  .vf-body.is-flying .vf-stage { overflow: visible; }
-  .vf-talk { inset: 0 var(--edge) auto; padding: calc(4.8rem + 50px) 0 0.8rem; gap: 0.8rem; }
+  .vf-step[data-step="5"] { height: var(--stage-height); min-height: 0; padding: 0; }
+  .vf-talk { inset: 0 var(--edge) auto; max-width: 32rem; margin-inline: auto; padding: var(--clearance) 0 1rem; gap: 0.875rem; }
   .vf-talk h2 { font-size: clamp(1.7rem, 7.6vw, 2.6rem); }
-  .vf-win { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 5px; }      /* the player on top, the chat under it */
+  /* Size the chat from its messages. The video gets the remaining space. */
+  .vf-win { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding: 5px; }
   .vf-win > :is(.vf-side, .vf-rooms), .vf-watch > :is(h3, h4), .vf-room h3, .vf-keys { display: none; }
   .vf-watch { order: -1; padding: 0; border-radius: 13px 13px 0 0; }
-  .vf-player { padding: 10px 12px 6px; border-radius: 13px 13px 0 0; }
-  .vf-slot { height: 46cqh; }
+  .vf-player { container-type: size; height: 100%; padding: 10px 12px 6px; border-radius: 13px 13px 0 0; }
+  .vf-slot { height: calc(100cqh - 30px); }
   .vf-scrub { margin-top: 6px; }
   .vf-room { border-radius: 0 0 13px 13px; box-shadow: none; }
-  .vf-list { padding: 4px 0 8px; }
+  .vf-list { flex: none; padding: 4px 0 8px; }
   .vf-msg { gap: 10px; margin-top: 8px; padding: 0 12px; }
   .vf-msg img { width: 34px; height: 34px; }
   .vf-compose { height: 44px; margin: 2px 8px 8px; }
@@ -1351,6 +1403,64 @@ em.vl-ht-line { font-style: italic; }
   .vf-page .vf-one { zoom: 0.42; }
   .vf-page .vf-pj b { margin-top: 3px; font-size: 11.5px; }
   .vf-pj b { font-size: 12.5px; }
+  .vf-pjs .vf-pj b { text-align: center; white-space: normal; text-wrap: balance; padding-inline: 2px; }
+}
+@media (max-width: 364px) {
+  .vf-one { zoom: 0.53; }
+  .vf-page .vf-one { zoom: 0.36; }
+  .vf-looks { gap: 0.5rem 0.3rem; padding: 0.45rem; }
+}
+@media (max-width: 900px) and (max-height: 735px), (max-width: 960px) and (max-height: 560px) {
+  .vf-cap { scale: 1.5; }
+  .vf-talk { gap: 0.5rem; padding-bottom: 0.5rem; }
+  .vf-day { display: none; }
+  .vf-msg { gap: 7px; padding: 0 8px; margin-top: 5px; }
+  .vf-msg img { width: 28px; height: 28px; }
+  .vf-msg p { font-size: 13px; line-height: 17px; }
+  .vf-compose { height: 36px; margin: 0 6px 6px; }
+  .vf-ic { height: 21px; }
+  .vf-page { padding-block: 5px; }
+  .vf-page h3 { line-height: 16px; margin-bottom: 2px; }
+  .vf-page .vf-pj b { line-height: 15px; }
+  .vf-page .vf-one { zoom: 0.36; }
+}
+@media (max-width: 539px) and (max-height: 610px) {
+  .vf-step h2 { font-size: 1.6875rem; }
+  .vf-step > p, .vf-pin > p { font-size: 0.9375rem; line-height: 1.3; }
+  .vf-step, .vf-step[data-step="1"] { gap: 0.5rem; }
+  .vf-pjs h3 { margin-bottom: 6px; }
+  .vf-pjs .vf-pj b { margin-top: 6px; font-size: 0.75rem; }
+  .vf-app .vf-ic { height: 19px; }
+  .vf-page .vf-one { zoom: 0.31; }
+}
+/* Landscape phones have room beside the clip, but very little below it. */
+@media (min-width: 540px) and (max-width: 960px) and (max-height: 560px) {
+  .vf-body {
+    display: grid;
+    --gap: 1rem;
+    --stage-height: 100svh;
+    --clip-height: calc(100svh - var(--clearance) - 1rem);
+    --talk: max(100svh, 20rem);
+  }
+  .vf-stage { margin-inline: 0; padding-bottom: 1rem; }
+  .vf-stage::before { display: none; }
+  .vf-step, .vf-step[data-step="1"] { min-height: 100svh; padding-block: var(--clearance) 1rem; justify-content: center; text-align: left; }
+  .vf-step h2 { font-size: clamp(1.75rem, 4.5vw, 2.25rem); }
+  .vf-step > p, .vf-pin > p { font-size: 0.9375rem; text-wrap: pretty; }
+  .vf-looks button { scroll-margin-top: var(--clearance); }
+  .vf-looks :is(button, .vf-own) { font-size: 0.6875rem; }
+  .vf-one { zoom: 0.52; }
+  .vf-talk { inset: 0 0 auto calc(-100% - var(--gap)); max-width: none; background: var(--bg); }
+  .vf-talk h2 { font-size: 1.75rem; }
+  .vf-win { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); }
+  .vf-room { border-radius: 12px 0 0 12px; justify-content: center; }
+  .vf-list { flex: 0 1 auto; }
+  .vf-watch { order: 1; border-radius: 0 12px 12px 0; }
+  .vf-player { border-radius: 0; }
+  .vf-up { font-size: 0.8125rem; }
+}
+@media (min-width: 540px) and (max-width: 960px) and (max-height: 350px) {
+  .vf-compose { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vf *, .vf { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation: none !important; }
@@ -1368,7 +1478,7 @@ em.vl-ht-line { font-style: italic; }
 /* a few other customers, tied together by ribbons of thin lines that weave behind the quotes; initQuoteFaces() in vlance.js */
 .vl-faces { position: absolute; inset: 0; pointer-events: none; }
 .vl-faces canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.vl-faces img { position: absolute; left: 0; top: 0; aspect-ratio: 4 / 5; border-radius: 16% / 12.8%; object-fit: cover; box-shadow: 0 14px 30px -14px rgba(40, 34, 20, 0.35); will-change: transform; }
+.vl-faces img { position: absolute; left: 0; top: 0; aspect-ratio: 4 / 5; border-radius: 16% / 12.8%; object-fit: cover; will-change: transform; }
 .vl-featured-testimonial__grid {
   position: relative;
   width: min(68rem, 100vw - 24rem);
@@ -1401,169 +1511,137 @@ em.vl-ht-line { font-style: italic; }
   .vl-featured-testimonial__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 768px) {
-  .vl-featured-testimonial { padding: 12rem 0; }
-  .vl-featured-testimonial__grid { width: calc(100% - 2 * var(--edge)); }
+  .vl-featured-testimonial { min-height: 0; padding: 10.5rem 0; }
+  .vl-featured-testimonial__grid { width: min(32rem, 100% - 2 * var(--edge)); }
+  .vl-featured-testimonial__card { gap: 1.5rem; padding: 1.25rem; }
+  .vl-featured-testimonial__quote { font-size: clamp(1.2rem, 5.5vw, 1.45rem); }
+  .vl-faces img { max-width: 22vw; }
 }
 
-/* ══════════════════ 05 · SERVICES / WORK SLIDER ══════════════════ */
-.product-slider__wrap {
-  position: relative;
-  background: var(--bg);
-  padding: clamp(4rem, 8vw, 6rem) 0 clamp(4rem, 9vw, 7rem);
-  overflow: clip;
-}
-
-.product-slider__text-row {
+/* ══════════════════ 05 · OUR WORK ══════════════════ */
+.work { padding: clamp(4rem, 8vw, 7.5rem) 0; overflow: clip; }
+.work-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: clamp(1.75rem, 3.5vw, 3rem); }
+.work h2 { margin: 0; font: 400 clamp(2.6rem, 4.7vw, 5rem)/0.98 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.025em; }
+.work h2 em { white-space: nowrap; }
+.work-arrows svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.work-arrows button { display: grid; place-items: center; padding: 0; border: 0; color: inherit; cursor: pointer; }
+.work-arrows { display: flex; gap: 0.5rem; }
+.work-arrows button { width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--bg-panel); color: var(--fg); transition: background-color 0.2s, opacity 0.2s; }
+.work-arrows button:hover { background: var(--bg-panel-2); }
+.work-arrows button:disabled { opacity: 0.4; cursor: default; }
+.work-strip {
+  --side: max(var(--edge), (100% - var(--container)) / 2 + var(--edge));      /* starts under the title, runs off the screen on the right */
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
-  flex-wrap: wrap;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  gap: clamp(0.75rem, 1.4vw, 1.4rem);
+  padding: 0 var(--side);
+  scroll-padding: 0 var(--side);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
 }
-.product-slider__title { position: relative; }
-.product-slider__title .h-l {
-  font-size: clamp(2.6rem, 6.5vw, 5.5rem);
+.work-strip::-webkit-scrollbar { display: none; }
+.work-strip.is-dragging { scroll-snap-type: none; cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.work-card { flex: none; width: clamp(14.5rem, 20.5vw, 21rem); margin: 0; scroll-snap-align: start; }
+.work :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.product-card :focus-visible { outline-color: #fff; }
+.product-card [hidden] { display: none; }
+@media (max-width: 768px) {
+  :is(#services, #why-vlance, #faq) { scroll-margin-top: calc(var(--menu-top) + 3rem); }
+  .work { padding-block: 2.5rem; }
+  .work-top { gap: 0.75rem; margin-bottom: 1.25rem; }
+  .work-card { width: clamp(13rem, (100svh - 13rem) * 0.5625, min(76vw, 19rem)); }
+  .work-arrows button { width: 2.75rem; height: 2.75rem; }
 }
-.product-slider__text { max-width: 20rem; }
-
-.gsap-slider {
-  gap: 3em;
-  flex-flow: column;
-  align-items: flex-start;
-  width: 100%;
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 var(--edge);
-  display: flex;
-  position: relative;
+@media (max-width: 480px) {
+  .work h2 em { display: block; }
 }
-.gsap-slider__collection { width: 100%; }
-.gsap-slider__collection.is--products { width: 60em; max-width: 100%; }
-
-/* Drag affordance. initOsmoSlider already maintains data-gsap-drag-status on
-   the wrapper ('grab' / 'grabbing'); nothing was reading it, so the carousel
-   gave no hint it could be dragged. */
-[data-gsap-drag-status] .gsap-slider__list { cursor: grab; }
-[data-gsap-drag-status="grabbing"] .gsap-slider__list { cursor: grabbing; }
-.gsap-slider__list {
-  -webkit-user-select: none;
-  user-select: none;
-  will-change: transform;
-  touch-action: pan-y;
-  backface-visibility: hidden;
-  display: flex;
+@media (max-width: 540px) and (max-height: 610px) {
+  .work { padding-top: 1.25rem; }
+  .work-top { margin-bottom: 0.875rem; }
+  .work h2 { font-size: 2.25rem; }
+}
+@media (min-width: 540px) and (max-width: 960px) and (max-height: 560px) {
+  .work { padding-block: 1.5rem; }
+  .work-top { margin-bottom: 0.875rem; }
+  .work h2 { font-size: 2.25rem; }
+  .work-arrows button { width: 2.75rem; height: 2.75rem; }
+  .work-card { width: clamp(10rem, (100svh - 4rem) * 0.5625, 15rem); }
 }
 
-[data-gsap-slider-init] {
-  --slider-status: on;
-  --slider-spv: 3.1;
-  --slider-gap: 1.25em;
+/* The player, copied from Cutly's website (styles.css, .product-card and .pc-*), with Vlance's own look: see-through frosted glass with dark icons,
+   readable on light and dark videos (the owner, 22 Dec 2026: not so dark). The bar's parts fade, not the bar: a fading parent would switch the blur off. */
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(fonts/inter/inter-latin.woff2) format('woff2'); }
+.product-card { position: relative; width: 100%; display: flex; overflow: hidden; border-radius: 4px; background: #0b0e14; }
+.product-card__before { padding-top: 177.78%; }
+.product-card :is(video, img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the video player: Cutly's own bar (app mobile.css .m-bigbar): dark pills, a thin seek line with a tall handle. Compact on a card, the app's sizes where there is room */
+.pc-bar { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; color: #fff; container: pcbar / inline-size; transition: visibility .25s; }
+.pc-seek, .pc-pill { transition: opacity .25s ease; }
+/* the creator's name, on the video */
+.pc-name { position: absolute; left: 8px; top: 8px; z-index: 2; padding: 0 11px; border-radius: 8px; background: rgba(222, 219, 212, 0.6); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); color: #111; font-size: 13px; font-weight: 600; line-height: 30px; pointer-events: none; }
+.product-card:not(.is-active) .pc-bar { visibility: hidden; }
+.product-card:not(.is-active) :is(.pc-seek, .pc-pill) { opacity: 0; }
+.pc-seek { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 30px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
+.pc-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, #fff calc(var(--p, 0%) - 7px), transparent 0, transparent calc(var(--p, 0%) + 7px), rgba(255,255,255,.5) 0); }
+.pc-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 26px; margin-top: -11px; border: 0; border-radius: 4px; background: #fff; }
+.pc-seek::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(255,255,255,.5); }
+.pc-seek::-moz-range-progress { height: 4px; border-radius: 4px; background: #fff; }
+.pc-seek::-moz-range-thumb { width: 4px; height: 26px; border: 0; border-radius: 4px; background: #fff; }
+.pc-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.pc-sp { flex: 1; min-width: 0; }
+.pc-pill { flex: none; display: flex; align-items: center; height: 36px; padding: 0 2px; border-radius: 10px; background: rgba(222, 219, 212, 0.6); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); color: #111; }
+.pc-pill-play { padding: 0; }
+.pc-pill-time { padding: 0 8px; }
+.pc-time { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pc-row button { flex: none; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pc-play { width: 38px; height: 36px; border-radius: 10px; }
+.pc-ib { width: 30px; height: 32px; border-radius: 8px; }
+@media (hover: hover) { .pc-row button:hover { background: rgba(0,0,0,.08); } }
+.pc-row button:active { background: rgba(0,0,0,.14); }
+.pc-play svg { width: 16px; height: 16px; fill: currentColor; }
+.pc-spk { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pc-full svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pc-play .i-pause, .is-playing .pc-play .i-play, .pc-spk .v-off, .is-muted .pc-spk .v-w1, .is-muted .pc-spk .v-w2, .pc-full .i-small, .product-card:fullscreen .pc-full .i-big { display: none; }
+.is-playing .pc-play .i-pause, .is-muted .pc-spk .v-off, .product-card:fullscreen .pc-full .i-small { display: block; }
+.is-muted .pc-spk .v-off { display: inline; }
+.pc-vol { display: none; -webkit-appearance: none; appearance: none; width: 0; min-width: 0; height: 16px; margin: 0; padding: 0; opacity: 0; background: transparent; cursor: pointer; transition: width .18s, opacity .18s, margin .18s; }
+.pc-vol::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #111 var(--v, 100%), rgba(0,0,0,.22) var(--v, 100%)); }
+.pc-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border: 0; border-radius: 50%; background: #111; }
+.pc-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #111; }
+@container pcbar (min-width: 300px) {
+  .pc-pill { height: 42px; padding: 0 3px; border-radius: 12px; }
+  .pc-pill-play { padding: 0; }
+  .pc-pill-time { padding: 0 12px; }
+  .pc-time { font-size: 12px; }
+  .pc-play { width: 56px; height: 42px; border-radius: 12px; }
+  .pc-play svg { width: 18px; height: 18px; }
+  .pc-ib { width: 34px; height: 36px; border-radius: 10px; }
+  .pc-spk { width: 21px; height: 21px; }
+  .pc-full svg { width: 19px; height: 19px; }
+  @media (hover: hover) {
+    .pc-vol { display: block; }
+    .pc-pill-tools:hover .pc-vol, .pc-pill-tools:focus-within .pc-vol { width: 56px; margin: 0 4px 0 6px; opacity: 1; }
+  }
 }
-@media screen and (max-width: 991px) {
-  [data-gsap-slider-init] { --slider-spv: 2.1; --slider-gap: 0.9em; }
-}
-@media screen and (max-width: 767px) {
-  [data-gsap-slider-init] { --slider-spv: 1; --slider-gap: 0.625em; }
-}
-.product-slider [data-gsap-slider-init] { --slider-spv: 3; --slider-gap: 1.5em; }
-
-.gsap-slider__item {
-  width: calc(((100% - 1px) - (var(--slider-spv) - 1) * var(--slider-gap)) / var(--slider-spv));
-  margin-right: var(--slider-gap);
-  flex: none;
-}
-@media screen and (max-width: 767px) {
-  /* Phones: a bit smaller, and never taller than the screen allows, so the arrows above the
-     video and the whole video fit on screen together (27 Oct - scrolling to see the video used
-     to push the arrows out of view). Height = width x 16/9; ~150px kept for the arrows + browser bars. */
-  .gsap-slider__item { width: min(68vw, 290px, calc((100svh - 150px) * 0.5625)) !important; }
-}
-
-.vl-nav-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  padding-bottom: 1.75rem;
-}
-.vl-nav-arrow {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  border: var(--line-w) solid var(--line-strong);
-  background: transparent;
-  color: var(--fg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
-}
-.vl-nav-arrow:hover { background: var(--red); border-color: var(--red); color: #fff; }
-/* Phones: the arrows sit right above the video (was 3em + 1.75rem apart - scrolling to the video hid them) */
-@media screen and (max-width: 767px) {
-  .product-slider .gsap-slider { gap: 0.75rem; }
-  .vl-nav-row { padding-bottom: 0; }
-}
-
-.product-card {
-  background: var(--bg-panel);
-  width: 100%;
-  color: var(--fg-dim);
-  justify-content: center;
-  align-items: center;
-  text-decoration: none;
-  display: flex;
-  position: relative;
-}
-
-/* Centre card reads full-strength; the ones either side dim back so the active
-   video is the clear focal point. This lives on the slider ITEM, not on
-   .product-card — the reveal timeline writes inline opacity/filter/transform on
-   the card itself, and inline styles would beat these rules. The slider only
-   ever writes `transform` on the item, so opacity/filter here compose cleanly
-   instead of fighting it (which is also why there's no scale below). */
-.gsap-slider__item {
-  transition: opacity 0.4s ease, filter 0.4s ease;
-}
-[data-gsap-slider-item-status="active"] {
-  opacity: 1;
-  filter: grayscale(0%);
-}
-[data-gsap-slider-item-status="inview"],
-[data-gsap-slider-item-status="not-active"] {
-  opacity: 0.45;
-  filter: grayscale(85%);
-}
-.product-card__before { padding-top: 130%; }
-
-.vlance-video-card { position: relative; overflow: hidden; }
-.vlance-video-card .product-card__before { padding-top: 177.78%; }
-.vlance-video-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 0; }
-.vlance-video-overlay {
-  position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 42%);
-}
-.vlance-video-info {
-  position: absolute;
-  left: 1em; right: 1em; bottom: 1em;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25em;
-}
-.vlance-video-tag {
-  font-family: var(--font-mono);
-  font-size: 0.62em;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.6);
-}
-.vlance-video-name {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: -0.02em;
+.pc-big { position: absolute; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -50%); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(222, 219, 212, 0.6); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); color: #111; cursor: pointer; transition: transform .18s ease, background .18s ease; }
+.pc-big:hover { background: rgba(222, 219, 212, 0.8); transform: translate(-50%, -50%) scale(1.08); }
+.pc-big svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.product-card.is-active .pc-big { display: none; }
+.pc-frame { position: absolute; inset: 0; }
+/* full screen, as in Cutly: the video never reaches the top or bottom edge, and its controls are only as wide as the video */
+.product-card:fullscreen { align-items: center; justify-content: center; border-radius: 0; background: #000; }
+.product-card:fullscreen .product-card__before { display: none; }
+.product-card:fullscreen .pc-frame { position: relative; inset: auto; height: min(90vh, calc((100vw - 24px) / var(--ar, .5625))); aspect-ratio: var(--ar, .5625); overflow: hidden; }
+.product-card video:fullscreen { object-fit: contain; background: #000; }
+@media (max-width: 960px), (pointer: coarse) {
+  .pc-seek { height: 38px; touch-action: pan-y; }
+  .pc-pill, .pc-ib, .pc-play { height: 42px; }
+  .pc-ib, .pc-play { width: 42px; }
+  @container pcbar (max-width: 236px) {
+    .pc-pill-time { display: none; }
+  }
 }
 
 /* ═══════════════════════ 06 · FAQ ═══════════════════════
@@ -1581,120 +1659,68 @@ em.vl-ht-line { font-style: italic; }
   overflow: clip;
 }
 
-/* A wide, shallow dome of brand red anchored to the bottom edge. It is pushed
-   out past both sides so its zero-height points sit off-screen, leaving only
-   the curve visible. Grows on scroll (initContactTransition) and merges
-   seamlessly into .vlance-contact-section, which is the same red. */
+/* A wide, shallow dome of brand red on top of the red ending. It belongs to that section and reaches --sunk
+   into it, over its top edge, so red never meets red on one line (that showed as a hairline while scrolling).
+   Wider than the page, so only the curve is seen. Grows on scroll (initContactTransition). */
 .vl-red-swell {
+  --sunk: 24px;
   position: absolute;
   left: -12vw;
   right: -12vw;
-  bottom: -1px;
-  height: clamp(40px, 5vw, 90px);
+  bottom: calc(100% - var(--sunk));
+  height: calc(clamp(40px, 5vw, 90px) + var(--sunk));
   background: var(--red);
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  transform-origin: 50% 100%;
+  transform-origin: 50% calc(100% - var(--sunk));
   pointer-events: none;
-  z-index: 2;
 }
 
-.vl-faq-heading {
-  font-size: clamp(2.6rem, 6vw, 5.5rem);
-  margin-bottom: clamp(2.5rem, 5vw, 4rem) !important;
-}
+.vl-faq-grid { display: grid; grid-template-columns: 1fr 1.7fr; gap: clamp(2rem, 5vw, 6rem); align-items: start; }
+.vl-faq-heading { margin: 0; font: 400 clamp(2.6rem, 4.7vw, 5rem)/0.98 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.025em; }
+.vl-faq-heading em { display: block; }
 
-/* Single stacked column. Each item is its own card (own background, own
-   radius) rather than a divider-separated row, with a real counter so the
-   "{ n }" numbering never needs to be typed or re-typed in the HTML. */
-.vl-faq-list {
-  counter-reset: faq;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.vl-faq-item {
-  counter-increment: faq;
-  background: var(--bg);
-  border: var(--line-w) solid var(--line);
-  border-radius: 1.25rem;
-  overflow: hidden;
-}
-
+.vl-faq-list { display: grid; gap: 0.6rem; min-width: 0; overflow-anchor: none; }      /* the browser must not scroll along while an answer opens */
+.vl-faq-item { background: #fff; border-radius: 1.25rem; overflow: hidden; }
 .vl-faq-toggle {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 1.7rem 1.9rem;
+  padding: 1.1rem 1.1rem 1.1rem 1.6rem;
   background: none;
   border: 0;
+  border-radius: inherit;
   cursor: pointer;
   text-align: left;
   font-family: inherit;
 }
-.vl-faq-question {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.2rem, 2vw, 1.6rem);
-  letter-spacing: -0.01em;
-  color: var(--fg);
-}
-/* "{ n }" — dim grey normally, switches to red while its answer is open. */
-.vl-faq-question::before {
-  content: '{ ' counter(faq) ' }';
-  flex: none;
-  font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 0.7em;
-  color: var(--fg-faint);
-  transition: color 0.3s ease;
-}
-.vl-faq-item.is-open .vl-faq-question::before { color: var(--red); }
+.vl-faq-toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
+.vl-faq-question { margin: 0; font: 500 clamp(1.1rem, 1.45vw, 1.35rem)/1.3 var(--font-display); letter-spacing: -0.02em; color: var(--fg); }
 
-.vl-faq-icon {
-  position: relative;
-  flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.vl-faq-icon::before,
-.vl-faq-icon::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  background: var(--fg);
-  transform: translate(-50%, -50%);
-}
-.vl-faq-icon::before { width: 100%; height: 2px; }
-.vl-faq-icon::after   { width: 2px; height: 100%; }
-/* A "+" that becomes a "×" by rotating the whole glyph 45°, rather than
-   swapping strokes — one transform, so it stays smooth at any speed. */
-.vl-faq-item.is-open .vl-faq-icon { transform: rotate(45deg); }
-.vl-faq-item.is-open .vl-faq-icon::before,
-.vl-faq-item.is-open .vl-faq-icon::after { background: var(--red); }
+/* A round "+" like the site's arrow buttons; it turns into an "x" while its answer is open. */
+.vl-faq-icon { position: relative; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--bg-panel); color: var(--fg); transition: rotate 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s, color 0.2s; }
+.vl-faq-icon::before, .vl-faq-icon::after { content: ''; position: absolute; inset: 0; margin: auto; width: 0.95rem; height: 1.8px; border-radius: 2px; background: currentColor; }
+.vl-faq-icon::after { rotate: 90deg; }
+.vl-faq-toggle:hover .vl-faq-icon { background: var(--bg-panel-2); }
+.vl-faq-item.is-open .vl-faq-icon { rotate: 45deg; background: var(--fg); color: #fff; }
 
-.vl-faq-answer {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.vl-faq-answer p {
-  margin: 0;
-  padding: 0 1.9rem 1.7rem calc(1.9rem + 0.9rem + 1.6em); /* lines up under the question text, past the { n } */
-  max-width: 60ch;
-  font-family: var(--font-mono);
-  font-size: clamp(1rem, 1.4vw, 1.1rem);
-  line-height: 1.65;
+.vl-faq-answer { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s; }
+.vl-faq-item.is-open .vl-faq-answer { grid-template-rows: 1fr; visibility: visible; }
+.vl-faq-answer > div { min-height: 0; overflow: hidden; }
+.vl-faq-answer p { margin: 0; padding: 0 1.6rem 1rem; max-width: 62ch; font: 400 1.0625rem/1.55 var(--font-display); letter-spacing: -0.01em; color: var(--fg-dim); }
+.vl-faq-answer p:last-child { padding-bottom: 1.6rem; }
+.vl-plan-days {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 0.375rem 2rem;
+  margin: 0 1.6rem 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
   color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
 }
+.vl-plan-days dd { margin: 0; font-weight: 550; color: var(--fg); }
 /* Each typed line of an answer is its own block, balanced so a line that has
    to wrap splits into two even halves instead of leaving one word alone. */
 .vl-faq-line {
@@ -1707,11 +1733,14 @@ em.vl-ht-line { font-style: italic; }
   text-underline-offset: 0.15em;
 }
 
-@media (max-width: 768px) {
-  .vl-faq-heading { font-size: clamp(2.6rem, 15vw, 3.5rem); }
-  .vl-faq-toggle { padding: 1.4rem 1.3rem; }
-  .vl-faq-question { font-size: 1.1rem; }
-  .vl-faq-answer p { padding-left: 1.3rem; padding-right: 1.3rem; }
+@media (max-width: 900px) {
+  .vl-faq-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .vl-faq-toggle { padding: 0.875rem 0.875rem 0.875rem 1.125rem; gap: 0.75rem; }
+  .vl-faq-question { font-size: 1.0625rem; text-wrap: pretty; }
+  .vl-faq-icon { width: 2.25rem; height: 2.25rem; }
+  .vl-faq-answer p { padding-inline: 1.125rem; font-size: 1rem; overflow-wrap: anywhere; }
+  .vl-faq-answer p:last-child { padding-bottom: 1.25rem; }
+  .vl-plan-days { margin-inline: 1.125rem; font-size: 1rem; }
 }
 
 /* ═══════════════════════ 07 · WHY VLANCE ═══════════════════════
@@ -1719,243 +1748,157 @@ em.vl-ht-line { font-style: italic; }
 .why { padding: clamp(4rem, 8vw, 7.5rem) 0; }
 .why h2 { margin: 0 0 clamp(2.5rem, 4.5vw, 4rem); font: 400 clamp(2.6rem, 4.7vw, 5rem)/0.98 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.025em; }
 .why h2 em { white-space: nowrap; }
-.why-row { display: grid; grid-template-columns: 1fr 1.5fr; }
-.why-row > * { display: flex; align-items: center; min-height: 5.25rem; margin: 0; padding-right: 2rem; font: 400 clamp(1.1rem, 1.45vw, 1.35rem)/1.3 var(--font-display); letter-spacing: -0.015em; color: var(--fg-dim); }
+.why-row { display: grid; grid-template-columns: 1fr 1.35fr; }
+.why-row > * { display: flex; align-items: center; min-height: 6.25rem; margin: 0; text-wrap: balance; padding-right: 2rem; font: 400 clamp(1.1rem, 1.45vw, 1.35rem)/1.3 var(--font-display); letter-spacing: -0.015em; color: var(--fg-dim); }
 .why-row > .why-us { gap: 1.1rem; padding: 0 2.5rem; background: var(--bg-panel); font-size: clamp(1.25rem, 1.8vw, 1.7rem); font-weight: 500; letter-spacing: -0.02em; color: var(--fg); }
 .why-us svg { flex: none; width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.why-head > * { padding-top: 0.75rem; color: var(--fg); }
+.why-head > * { min-height: 5.25rem; padding-top: 0.75rem; color: var(--fg); }
 .why-head > .why-us { gap: 0; padding-top: 0.75rem; border-radius: 1.6rem 1.6rem 0 0; font: 700 1.75rem/1 VlanceRoboto, system-ui, sans-serif; letter-spacing: -0.03em; }
 .why-head i { font-style: normal; color: var(--red-bright); }
-.why-table::after { content: ''; display: block; width: 60%; height: 1.6rem; margin-left: auto; border-radius: 0 0 1.6rem 1.6rem; background: var(--bg-panel); }
+.why-table::after { content: ''; display: block; width: calc(100% * 1.35 / 2.35); height: 1.6rem; margin-left: auto; border-radius: 0 0 1.6rem 1.6rem; background: var(--bg-panel); }
 
-/* phones: each pair together, the old way small above our answer */
+/* Phones: one panel per pair, with a shared gutter for both icons. */
 @media (max-width: 768px) {
-  .why-table { display: grid; gap: 1.75rem; }
+  .why { padding-block: 3rem; }
+  .why .container { max-width: 36rem; }
+  .why h2 { margin-bottom: 1.5rem; text-wrap: balance; }
+  .why-table { display: grid; gap: 0.75rem; }
   .why-table::after, .why-head { display: none; }
-  .why-row { grid-template-columns: 1fr; gap: 0.7rem; }
-  .why-row > * { min-height: 0; padding: 0; font-size: 1.05rem; }
-  .why-row > .why-us { align-items: flex-start; gap: 0.75rem; padding: 1.15rem 1.2rem; border-radius: 1.1rem; font-size: 1.3rem; }
-  .why-us svg { margin-top: 0.2rem; }
-  .why-row > p:first-child { display: block; }
-  .why-row > p:first-child::before { content: 'Yourself: '; color: var(--fg); }
+  .why-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+    padding: 1.125rem clamp(0.875rem, 4vw, 1.375rem);
+    border-radius: 1.125rem;
+    background: var(--bg-panel);
+  }
+  .why-row > p, .why-row > .why-us {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.625rem;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 1rem;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .why-row > .why-us { font-size: clamp(1.0625rem, 4.6vw, 1.125rem); }
+  .why-row > p:first-child::before {
+    content: '';
+    width: 1.125rem;
+    height: 1.125rem;
+    justify-self: center;
+    margin-top: calc((1lh - 1.125rem) / 2);
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23827f76' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M17.8 9.4c0 4-3.5 7-7.8 7-1.2 0-2.3-.2-3.3-.6L3 17.5l.8-3.9A6.5 6.5 0 0 1 2.2 9.4c0-3.9 3.5-7 7.8-7s7.8 3.1 7.8 7Z'/%3E%3C/svg%3E");
+  }
+  .why-us svg { width: 1.25rem; height: 1.25rem; margin-top: calc((1lh - 1.25rem) / 2); }
 }
 
 
-/* ═══════════════════════ 07b · PRICING ═══════════════════════
-   Two flat cards, same radius/border language as the FAQ cards. The credit
-   plan card is solid red (same red as the "Hire Vlance" column above) — no
-   gradients, no shadows. */
-.vl-pricing-section {
-  background: var(--bg);
-  padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(4rem, 8vw, 7rem);
-  border-bottom: var(--line-w) solid var(--line);
-}
-.vl-pricing-heading {
-  text-align: center;
-  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
-  margin-bottom: clamp(2rem, 5vw, 3.5rem) !important;
-}
-/* "Every plan runs for 60 days" right under the heading (27 Oct) - the heading keeps a small gap above it */
-.vl-pricing-heading:has(+ .vl-pricing-sub) { margin-bottom: 0.9rem !important; }
-.vl-pricing-sub span { white-space: nowrap; }
-@media (max-width: 767px) { .vl-pricing-sub span { display: block; } }   /* phones: two lines, one sentence each */
-.vl-pricing-sub {
-  margin: 0 auto clamp(2rem, 5vw, 3.5rem);
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
-  color: var(--fg-dim);
-}
+/* ═══════════════════════ 07b · PRICING ═══════════════════════ */
+.vl-pricing-section { padding: clamp(4rem, 8vw, 7rem) 0; background: var(--bg); overflow: clip; }
+.vl-pricing-heading { margin: 0; text-align: center; font: 400 clamp(2.6rem, 4.7vw, 5rem)/0.98 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.025em; }
+.vl-pricing-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 clamp(0.6rem, 0.9vw, 1rem); max-width: 92rem; margin: clamp(2.25rem, 4vw, 3.75rem) auto 0; }
 
-.vl-pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 60rem;
-  margin: 0 auto;
-  gap: clamp(0.75rem, 1.6vw, 1.25rem);
-  align-items: stretch;
-}
+/* tile, button, list: the same rows in every card, so the four line up */
+.vl-price-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; min-width: 0; padding: 0.6rem 0.6rem 1rem; border: 1px solid rgba(10, 10, 10, 0.08); border-radius: 1.4rem; background: #faf9f6; }
+.vl-price-group { padding-inline: 0.9rem; }
+/* one ribbon of lines runs through the four tiles and grows with each plan: initPriceTiles() */
+.vl-price-tile { position: relative; display: flex; flex-direction: column; min-height: clamp(16rem, 19vw, 20rem); padding: 1.4rem 1.6rem 1.1rem; border-radius: 0.9rem; overflow: hidden; background: #f5f4ef; color: var(--fg); }
+.vl-price-tile--top { background: var(--fg); color: #fff; }
+.vl-price-tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: radial-gradient(ellipse 92% 68% at 14% 100%, transparent 70%, #000 100%), radial-gradient(ellipse 80% 46% at 14% 0%, transparent 62%, #000 100%); -webkit-mask-composite: source-in; mask: radial-gradient(ellipse 92% 68% at 14% 100%, transparent 70%, #000 100%), radial-gradient(ellipse 80% 46% at 14% 0%, transparent 62%, #000 100%); mask-composite: intersect; }      /* the lines fade behind the name and the price */
+.vl-price-tile > :not(canvas, .vl-price-tag) { position: relative; }
+.vl-price-tile h3 { margin: 0; font: 500 clamp(1.375rem, 1.75vw, 1.75rem)/1.2 var(--font-display); letter-spacing: -0.03em; }
+.vl-price-tag { position: absolute; top: 1.45rem; right: 1.4rem; padding: 0 0.75rem; border-radius: 100em; background: var(--fg); color: #fff; font-size: 0.875rem; font-weight: 500; line-height: 1.9rem; letter-spacing: -0.01em; }
+.vl-price-tile--top .vl-price-tag { background: #fff; color: var(--fg); }
+.vl-price-num { margin: auto 0 0; font: 400 clamp(3.75rem, 5.2vw, 5.5rem)/0.95 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.035em; font-variant-numeric: lining-nums; }
+.vl-price-terms { min-height: 2.8em; margin: 0.6rem 0 0.2rem; font-size: 1rem; line-height: 1.4; letter-spacing: -0.01em; }
+.vl-price-btn { margin-top: 0.75rem; padding: 1.05em 1em; border-radius: 100em; background: var(--fg); color: #fff; text-align: center; text-decoration: none; font: 500 1.125rem/1.2 var(--font-display); letter-spacing: -0.015em; transition: background-color 0.2s ease; }
+.vl-price-btn:hover { background: #302f2c; }
+.vl-price-list { margin: 1.25rem 0 0; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; }
+.vl-price-list li { display: flex; align-items: center; gap: 0.65rem; padding: 0.72rem 0; border-bottom: 1.5px dotted rgba(10, 10, 10, 0.2); }
+.vl-price-list li:last-child { border-bottom: 0; }
+.vl-price-list li::before, .vl-included { flex: none; width: 0.95rem; height: 0.95rem; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 10.5 4.2 4.2 8.8-9.4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 10.5 4.2 4.2 8.8-9.4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.vl-price-list li::before { content: ""; }
+.vl-included { display: block; overflow: hidden; text-indent: 100%; white-space: nowrap; }
+.vl-price-group { padding-top: 1.9rem; }
+.vl-price-group h4 { margin: 0; padding-bottom: 0.7rem; border-bottom: 1.5px dotted rgba(10, 10, 10, 0.2); font: 400 1.0625rem/1.4 var(--font-display); letter-spacing: -0.01em; color: var(--fg-dim); }
+.vl-price-group .vl-price-list { margin-top: 0; }
+/* the ? and its little box: on hover, on tap and with the keyboard */
+.vl-price-list li:has(.vl-tip) { position: relative; }
+.vl-tip { flex: none; width: 1.25rem; height: 1.25rem; margin-left: -0.25rem; padding: 0; border: 0; border-radius: 50%; background: var(--bg-panel-2); color: var(--fg); font: 600 0.75rem/1.25rem var(--font-display); text-align: center; cursor: help; }
+.vl-tip-box { position: absolute; left: 0; right: 0; bottom: calc(100% - 0.2rem); z-index: 2; padding: 0.7rem 0.9rem; border-radius: 0.9rem; background: var(--fg); color: #fff; font-size: 0.9375rem; line-height: 1.4; opacity: 0; visibility: hidden; transition: opacity 0.15s ease, visibility 0.15s; pointer-events: none; }
+.vl-tip:hover + .vl-tip-box, .vl-tip:focus + .vl-tip-box { opacity: 1; visibility: visible; }
 
-.vl-price-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  padding: clamp(1.6rem, 2.5vw, 2.2rem);
-  background: var(--bg-panel);
-  border: var(--line-w) solid var(--line);
-  border-radius: 1.25rem;
-  color: var(--fg);
-}
-.vl-price-card--featured {
-  background: var(--red);
-  border-color: var(--red);
-  color: #fff;
-}
+.vl-price-btn:focus-visible, .vl-details-toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 
-.vl-price-name {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-}
-.vl-price-card--featured .vl-price-name { color: rgba(255, 255, 255, 0.8); }
+/* Full details: a quiet line of small text on purpose (few people should need it); opens like the questions do */
+.vl-details { max-width: 76rem; margin: 0.9rem auto 0; overflow-anchor: none; }
+.vl-details-toggle { display: block; margin: 0 auto; padding: 0.6rem 0.9rem; border: 0; background: none; color: #77736a; font: 400 0.875rem/1.4 var(--font-display); letter-spacing: -0.005em; cursor: pointer; transition: color 0.2s ease; }
+.vl-details-toggle:hover { color: var(--fg); }
+.vl-details-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s; }
+.vl-details.is-open .vl-details-body { grid-template-rows: 1fr; visibility: visible; }
+.vl-details-body > div { min-height: 0; overflow: hidden; }
+.vl-details-block { padding-top: clamp(2.25rem, 4vw, 4rem); font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; color: var(--fg); }
+.vl-details-block h3 { margin: 0 0 0.75rem; color: var(--fg); font: 500 1.375rem/1.3 var(--font-display); letter-spacing: -0.025em; }
+.vl-details-note { margin: 1rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--fg-dim); }
 
-.vl-price-amount {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.vl-price-num {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(3rem, 5vw, 4.4rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-.vl-price-unit {
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  color: var(--fg-dim);
-}
-.vl-price-card--featured .vl-price-unit { color: rgba(255, 255, 255, 0.8); }
-/* "for 60 days" in the price line: the plan length, said where the price is (27 Oct) */
-.vl-price-days { font-weight: 700; color: var(--fg); }
-.vl-price-card--featured .vl-price-days { color: #fff; }
+/* a plain table: text and a thin line under every row (the owner asked for the lines) */
+.vl-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 1rem; font-variant-numeric: tabular-nums; color: #383733; }
+.vl-table th { font-weight: 400; }
+.vl-table tr > * { padding: 1.05rem 0.75rem 1.05rem 0; }
+.vl-table tbody tr > * { border-bottom: 1px solid var(--line); }
+.vl-table thead tr > * { padding-top: 0.5rem; vertical-align: bottom; color: var(--fg); font-weight: 600; }
+.vl-table td svg { display: block; width: 1rem; height: 1rem; fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vl-table--plans thead th { white-space: nowrap; }
+.vl-table th:first-child, .vl-table thead td { width: 28%; }
+.vl-table--cost th:first-child { width: 34%; }
+.vl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.vl-price-sub {
-  margin: 0;
-  max-width: 30ch;
-  text-wrap: balance; /* evens out the lines so no single word is left alone */
-  font-family: var(--font-mono);
-  font-size: clamp(0.95rem, 1.2vw, 1.05rem);
-  line-height: 1.5;
-  color: var(--fg-dim);
+@media (min-width: 1181px) and (max-width: 1440px) {
+  .vl-price-tile { padding: 1.1rem 1.25rem 0.9rem; }
+  .vl-price-btn { font-size: 1rem; }
+  .vl-price-terms { font-size: 0.9375rem; }
+  .vl-price-tag { top: 1.05rem; right: 1rem; }
+  .vl-price-list { font-size: 0.9375rem; }
+  .vl-price-list li { gap: 0.5rem; }
+  .vl-price-group { padding-inline: 0.5rem; }
 }
-.vl-price-card--featured .vl-price-sub { color: rgba(255, 255, 255, 0.85); }
-
-.vl-price-list {
-  list-style: none;
-  margin: 0;
-  padding: 1.1rem 0 0;
-  border-top: var(--line-w) solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  flex: 1;
-}
-.vl-price-card--featured .vl-price-list { border-top-color: rgba(255, 255, 255, 0.25); }
-.vl-price-list li {
-  position: relative;
-  padding-left: 1.4em;
-  font-family: var(--font-mono);
-  font-size: clamp(0.92rem, 1.15vw, 1rem);
-  line-height: 1.45;
-}
-.vl-price-list li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.5em;
-  width: 0.5em;
-  height: 0.5em;
-  background: var(--red);
-}
-.vl-price-card--featured .vl-price-list li::before { background: #fff; }
-
-.vl-price-btn {
-  width: 100%;
-  font-size: 1.05rem;
-  padding: 0.95em 1.5em;
-  margin-top: 0.4rem;
-}
-.vl-price-card--featured .vl-price-btn { background: #fff; color: var(--red); }
-.vl-price-card--featured .vl-price-btn:hover { background: var(--fg); color: #fff; }
-
-/* 20 / 50 / 100 / 150 credit switch — one row of four tiles, number on top
-   and a small "credits" label under it, so it fits any phone in one line. */
-.vl-price-switch {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.3rem;
-  padding: 0.3rem;
-  border-radius: 1rem;
-  background: rgba(0, 0, 0, 0.18);
-}
-.vl-price-opt {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 0.6rem 0.2rem 0.55rem;
-  border: 0;
-  border-radius: 0.75rem;
-  background: none;
-  color: #fff;
-  font-family: var(--font-mono);
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-.vl-price-opt__num {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.vl-price-opt__lbl {
-  font-size: 0.68rem;
-  font-weight: 600;
-  opacity: 0.75;
-}
-.vl-price-opt.is-active { background: #fff; color: var(--red); }
-
-/* Card body: one block per video type (Normal / Harder), each with
-   its own name + price row acting as the divider above its list. */
-.vl-price-type {
-  padding-top: 1.1rem;
-  border-top: var(--line-w) solid var(--line);
-}
-.vl-price-type:last-of-type { flex: 1; }
-.vl-price-type-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  margin-bottom: 0.8rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.15rem;
-}
-.vl-price-card--featured .vl-price-type { border-top-color: rgba(255, 255, 255, 0.25); }
-.vl-price-type .vl-price-list {
-  padding-top: 0;
-  border-top: none;
-}
-
-@media (max-width: 900px) {
-  .vl-pricing-grid { grid-template-columns: 1fr; }
-}
+@media (max-width: 1180px) { .vl-pricing-grid { grid-template-columns: 1fr 1fr; } .vl-price-card { margin-bottom: 0.9rem; } }
+@media (max-width: 680px) { .vl-pricing-grid { grid-template-columns: 1fr; } .vl-price-tile { min-height: 15rem; } }
 @media (max-width: 768px) {
-  .vl-pricing-heading { font-size: clamp(2.6rem, 15vw, 3.5rem); }
+  .vl-table { font-size: 0.9375rem; }
+  .vl-table tr > * { padding: 0.9rem 0.75rem 0.9rem 0; }
+  .vl-table--cost { font-size: clamp(0.8125rem, 3.7vw, 0.9375rem); }
+  .vl-table--cost th:first-child { width: 37%; }
+  .vl-table--cost tr > * { padding-right: 0.375rem; text-wrap: balance; }
+  .vl-table--cost tr > :last-child { padding-right: 0; }
+  .vl-table--included { font-size: clamp(0.8125rem, 3.6vw, 0.9375rem); }
+  .vl-table--included th:first-child { width: 38%; text-wrap: pretty; }
+  .vl-table--included tr > :not(:first-child) { text-align: center; padding-inline: 0; }
+  .vl-table--included thead th { font-size: clamp(0.75rem, 3.15vw, 0.9375rem); text-wrap: balance; }
+  .vl-included { margin-inline: auto; }
+  /* the plans: the name of each row sits above its four values */
+  .vl-table--plans, .vl-table--plans tbody, .vl-table--plans thead { display: block; }
+  .vl-table--plans tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .vl-table--plans tbody tr > * { border: 0; }
+  .vl-table--plans tr > * { padding-right: 0.25rem; }
+  .vl-table--plans thead td { display: none; }
+  .vl-table--plans thead th { white-space: normal; }
+  .vl-table--plans thead th:first-child { width: auto; }
+  .vl-table--plans tbody td { padding-top: 0.15rem; }
+  .vl-table--plans tbody th:first-child { grid-column: 1 / -1; width: auto; padding-bottom: 0.1rem; font-size: 0.875rem; font-weight: 400; color: #77736a; }
 }
 
 /* ══════════════════════════ 08 · CONTACT ══════════════════════════ */
 .vlance-contact-section {
   position: relative;
-  /* Overlaps the FAQ section's bottom edge. The swell is a scaleY-animated
-     compositing layer sitting flush on that seam, so fractional device-pixel
-     rounding during scroll would otherwise flash a hairline of the panel
-     background through it. Both sides are the same red, so the overlap is
-     invisible. */
-  margin-top: -2px;
   background: var(--red);
   color: #fff;
-  padding: clamp(5rem, 11vw, 9rem) 0 clamp(8rem, 15vw, 13rem);
+  padding: clamp(4.5rem, 6vw, 7rem) 0 0;
   text-align: center;
-  overflow: clip;
+  overflow-x: clip;      /* the curve reaches out above */
 }
 
 .vlance-contact-inner {
@@ -1966,134 +1909,76 @@ em.vl-ht-line { font-style: italic; }
   align-items: center;
   gap: 1.25rem;
 }
-/* Two separate <h2> lines, stacked with no gap of their own (zero margin,
-   tight line-height) — simpler and safer than one heading with a manual
-   <br> plus width/white-space tuning to keep it from wrapping. */
-.vlance-contact-heading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
+/* Two <h2> lines; the second one is the italic ending every headline on the page has. */
 .vlance-contact-section .h-l {
+  margin: 0;
   color: #fff;
-  font-size: clamp(3.2rem, 9vw, 8rem);
+  font: 400 clamp(3.4rem, 7.6vw, 8.5rem)/0.95 'Instrument Serif', 'Times New Roman', serif;
+  letter-spacing: -0.03em;
 }
-.vlance-contact-actions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 1.5rem;
-}
-.vlance-contact-icon-btn {
-  width: 5.5em;
-  height: 5.5em;
-  border-radius: 50%;
-  border: var(--line-w) solid rgba(255,255,255,0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  flex-shrink: 0;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-.vlance-contact-icon-btn svg { width: 2em; height: 2em; pointer-events: none; }
-.vlance-contact-icon-btn:hover { background: #fff; color: var(--red); border-color: #fff; }
-
+.vlance-contact-section .h-l + .h-l { font-style: italic; }
+.vlance-contact-actions { margin-top: clamp(1rem, 1.6vw, 1.75rem); }
 .vlance-contact-btn {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 1.125em;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: none;
-  /* Fixed height, so the label needs flex centring - as a plain inline box it
-     sat on the baseline instead. text-indent offsets the trailing gap that
-     letter-spacing adds after the last character, which pulls the optical
-     centre left. */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  text-indent: 0.06em;
-  padding: 0 2.8em;
-  border: none;
+  gap: 0.625em;
+  min-height: 2.875rem;
+  padding: 0.95em 1.55em;
   border-radius: 100em;
-  height: 5.5em;
   background: #fff;
-  color: var(--red);
+  color: var(--fg);
+  font: 500 clamp(1rem, 1.18vw, 1.25rem)/1.2 var(--font-display);
+  letter-spacing: -0.015em;
   text-decoration: none;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
+.vlance-contact-btn svg { width: 1.1em; height: 1.1em; flex: none; }
 .vlance-contact-btn:hover { background: var(--fg); color: #fff; }
 
-@media (max-width: 768px) {
-  .vlance-contact-section .h-l {
-    font-size: clamp(2.4rem, 10vw, 3.9rem);
-    line-height: 0.95;
-  }
-}
+.vlance-contact-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-@media (max-width: 600px) {
-  .vlance-contact-section { padding: 4rem 1.25rem 7rem; }
-  .vlance-contact-actions { gap: 0.75rem; }
-}
-
-/* Client circles below the contact CTA's buttons — one flat overlapping row,
-   with a "Join N+ other creators" label above it. */
-.vlance-contact-clients-wrap {
-  margin-top: 1.25rem; /* on top of .vlance-contact-inner's own gap, so this sits clearly apart from the buttons */
+/* A shade darker than the page's red, so the headline and button stay first. */
+.vl-end-mark {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
+  justify-content: center;
+  height: 0.835em;     /* cuts the empty space under the letters: they stand on the page's edge */
+  margin-top: clamp(1.5rem, 1.5vw, 3rem);
+  overflow: hidden;
+  color: #9f1010;
+  font: 700 33vw/0.96 VlanceRoboto, Roboto, sans-serif;
+  letter-spacing: -0.055em;
+  user-select: none;
 }
-.vlance-contact-clients-label {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: rgba(255, 255, 255, 0.75);
-}
-.vlance-contact-clients {
+.vl-end-mark span:last-child { color: #fff; }
+
+.vl-legal {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  row-gap: 1.5rem;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.25rem clamp(1.25rem, 3.6vw, 4rem);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.85);
 }
-.vlance-contact-avatar {
-  width: clamp(2.6rem, 4.5vw, 3.4rem);
-  height: clamp(2.6rem, 4.5vw, 3.4rem);
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--red-bright); /* brighter than the section's own red, so the ring still reads against it */
-  margin: 0 -0.45rem; /* slight overlap */
-}
-
-@media (max-width: 600px) {
-  /* The 4.5vw preferred size in the base clamp never actually kicks in below
-     ~600px (it's under the 2.6rem floor there, so every phone was stuck at
-     the floor size) — 12 circles at that size plus overlap ran wider than
-     the screen. Sized and overlapped explicitly here instead of relying on
-     the vw term to shrink it further. */
-  .vlance-contact-avatar {
-    width: 2.2rem;
-    height: 2.2rem;
-    margin: 0 -0.3rem;
-  }
-  .vlance-contact-avatar:nth-child(n+9) { display: none; }
+.vl-legal p { margin: 0; }
+.vl-legal nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
+.vl-legal a { color: inherit; text-decoration: none; }
+.vl-legal a:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.25em; }
+@media (max-width: 768px) {
+  .vl-legal { justify-content: center; padding: 1rem 0.75rem max(1rem, env(safe-area-inset-bottom)); font-size: 0.875rem; }
+  .vl-legal nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; }
+  .vl-legal a { display: grid; place-items: center; min-height: 2.75rem; text-wrap: balance; }
 }
 
-@media (max-width: 360px) {
-  /* Small/older phones: trim the row to 8 avatars instead of shrinking
-     further — past a point smaller circles just look like lint, cutting the
-     count reads better than cutting the size. */
-  .vlance-contact-avatar:nth-child(n+9) { display: none; }
-}
+/* refund.html */
+.vl-policy { max-width: 44rem; margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) var(--edge) 6rem; font-size: 1.0625rem; line-height: 1.6; color: var(--fg-dim); }
+.vl-policy h1 { margin: clamp(3rem, 7vw, 5.5rem) 0 1rem; color: var(--fg); font: 400 clamp(2.6rem, 4.7vw, 5rem)/0.98 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.025em; }
+.vl-policy h2 { margin: 2.5rem 0 0.5rem; color: var(--fg); font: 500 1.25rem/1.35 var(--font-display); letter-spacing: -0.015em; }
+.vl-policy .vl-brand { color: var(--fg); text-decoration: none; }
+.vl-policy p { margin: 0 0 0.75rem; }
 
 
 /* Creator tunnel */
@@ -2115,7 +2000,22 @@ em.vl-ht-line { font-style: italic; }
   cursor: grab;
   touch-action: pan-y pinch-zoom;
 }
+.vl-wall__stage.is-link { cursor: pointer; }
 .vl-wall__stage.is-drag { cursor: grabbing; }
+/* the creator's TikTok on the photo under the mouse (buildClientsWall places it) */
+.vl-wall__tag {
+  position: absolute; left: 0; top: 0; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px 0 10px;
+  border-radius: 8px;
+  background: rgba(222, 219, 212, 0.6); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+  color: #111;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.vl-wall__tag.is-on { opacity: 1; transition: opacity 0.18s ease; }
+.vl-wall__tag svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
 .vl-wall__caption {
   position: absolute;
   inset: auto 5% 24%;
@@ -2158,11 +2058,12 @@ em.vl-ht-line { font-style: italic; }
 .vl-wall__card[hidden] { display: none; }
 @media (max-width: 767px) {
   .vl-wall__stage { aspect-ratio: 2; }
-  .vl-wall__caption { bottom: 19%; }
+  .vl-wall__caption { bottom: 12%; }
 }
 
 /* The tall outer portraits flank the buttons while the center stays clear. */
-.home-hero > .container { position: relative; z-index: 2; width: 100%; }
+.home-hero > .container { position: relative; z-index: 2; width: 100%; pointer-events: none; }      /* it lies over the tops of the outer photos */
+.home-hero > .container :is(a, h1, p) { pointer-events: auto; }
 .home-hero > .vl-wall {
   z-index: 1;
   margin: -4.5vw 0 0;
@@ -2172,5 +2073,5 @@ em.vl-ht-line { font-style: italic; }
 }
 @media (max-width: 767px) {
   .home-hero > .vl-wall { margin-top: 0; }
-  .home-hero > .vl-wall .vl-wall__stage { aspect-ratio: 1.5; }
+  .home-hero > .vl-wall .vl-wall__stage { aspect-ratio: 1.65; max-height: 21rem; }
 }

@@ -9,3 +9,10 @@ script.js
 Thumbs.db
 *.suo
 .vscode/
+
+# Work videos: the compressed ones live in Cloudflare R2, the originals stay on this computer
+media/work/*.mp4
+videos/Amanda video.mp4
+videos/Cari video.mp4
+videos/Maddie video.mp4
+videos/Susan video.mp4
