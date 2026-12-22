@@ -2044,7 +2044,7 @@ em.vl-ht-line { font-style: italic; }
 @media (max-width: 768px) {
   .vl-end-mark { margin-top: 4.5rem; }
   .vl-legal { justify-content: center; padding: 1rem 0.75rem max(1rem, env(safe-area-inset-bottom)); font-size: 0.875rem; }
-  .vl-legal nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center; }
+  .vl-legal nav { display: grid; grid-template-columns: repeat(4, auto); gap: 0.5rem; text-align: center; }
   .vl-legal a { display: grid; place-items: center; min-height: 2.75rem; text-wrap: balance; }
 }
 
