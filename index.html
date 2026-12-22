@@ -34,22 +34,6 @@
   <!-- Vlance overrides -->
   <link rel="stylesheet" href="vlance.css"/>
 
-  <!-- Reserve video space until initWorkVideos() loads Wistia near the slider. -->
-  <style>
-    wistia-player[media-id='4vnnq886hl']:not(:defined),
-    wistia-player[media-id='935jjrrrfb']:not(:defined),
-    wistia-player[media-id='m7vdy6618q']:not(:defined),
-    wistia-player[media-id='39p9d9cou2']:not(:defined),
-    wistia-player[media-id='kpi726d8v2']:not(:defined),
-    wistia-player[media-id='bqvhilc8cl']:not(:defined),
-    wistia-player[media-id='c8nrng6v6y']:not(:defined),
-    wistia-player[media-id='ca7j2ldxqj']:not(:defined) {
-      background: center / contain no-repeat;
-      display: block;
-      filter: blur(5px);
-      padding-top: 177.78%;
-    }
-  </style>
 </head>
 <body class="body">
 
@@ -102,7 +86,7 @@
 
         <div class="vl-hero-cta">
           <a href="https://forms.gle/pR8P6YxU4mV4t3Qc9" target="_blank" rel="noopener" class="btn btn--primary">
-            Get started
+            Get my first video free
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 12h16m-7-7 7 7-7 7"/>
             </svg>
@@ -134,7 +118,7 @@
       <div class="vf-body" data-step="1" data-phase="sent">
         <div class="vf-stage">
           <div class="vf-talk">
-            <h2>Easily chat with your editors on <em>any revisions you need.</em></h2>
+            <h2>Want something changed? <em>Just point and ask.</em></h2>
             <div class="vf-win" aria-hidden="true">
               <div class="vf-side">
                 <img class="vf-mark" src="media/app-mark.webp" alt=""><span class="vf-si is-find"><svg viewBox="0 0 16 16"><path d="M7 2.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4zM10.1 10.1l3.1 3.1"/></svg></span>
@@ -175,7 +159,7 @@
           <div class="vf-phone">
             <div class="vf-screen">
               <div class="vf-pic">
-                <video class="vf-video" src="media/feature-anna.mp4" poster="media/feature-anna-start.webp" muted loop playsinline preload="metadata" aria-label="Anna showing a jar of sticky gummies"></video>
+                <video class="vf-video" data-src="media/feature-anna.mp4" poster="media/feature-anna-start.webp" muted loop playsinline aria-label="Anna showing a jar of sticky gummies"></video>
                 <img src="media/feature-anna-blur-1.webp" alt=""><img src="media/feature-anna-blur-2.webp" alt="">
               </div>
               <canvas class="vf-cap" width="720" height="1280" aria-hidden="true"></canvas>
@@ -219,8 +203,8 @@
           </article>
 
           <article class="vf-step" data-step="3">
-            <h2>Videos that look <em>like you.</em></h2>
-            <p>Pick from a library of caption styles or make your own. Upload your own sounds, brand assets and much more.</p>
+            <h2>Still your style. <em>Just less work.</em></h2>
+            <p>We match every detail so your videos still feel like you.</p>
             <div class="vf-looks" role="group" aria-label="Caption styles">
               <button type="button" data-look="classic" aria-pressed="true"><span></span>Classic</button>
               <button type="button" data-look="spotlight" aria-pressed="false"><span></span>Spotlight</button>
@@ -235,7 +219,7 @@
 
           <article class="vf-step" data-step="4">
             <h2>Everything in <em>one app.</em></h2>
-            <p>Upload your videos, chat with your editor, make changes and export all from one app.</p>
+            <p>All the benefits of having your own editing team, without the headache of managing one.</p>
             <div class="vf-app" aria-hidden="true">
               <div class="vf-rail">
                 <span class="vf-word"><b>vlance</b><i>.</i></span>
@@ -299,260 +283,262 @@
     </div>
   </section>
 
-  <!-- ═══════════════ 05 · SERVICES / TOOLKIT ═══════════════ -->
-  <section class="product-slider__wrap" id="services">
-
-    <div class="product-slider">
-      <div class="container">
-        <div class="product-slider__text-row">
-          <div class="product-slider__title">
-            <h2 class="h-l">A look at our work</h2>
-          </div>
-        </div>
+  <!-- ═══════════════ 05 · OUR WORK ═══════════════
+       Swipe, drag or use the arrows. Pressing play loads that one video into our own player (initWork in vlance.js). -->
+  <section class="work" id="services">
+    <div class="container work-top">
+      <h2>A look at <em>our work.</em></h2>
+      <div class="work-arrows">
+        <button type="button" data-dir="-1" aria-label="Previous videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+        <button type="button" data-dir="1" aria-label="More videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       </div>
-
-      <!-- GSAP Slider -->
-      <div data-gsap-slider-init=""
-           data-gsap-slider-loop="true"
-           data-gsap-slider-center="false"
-           class="gsap-slider">
-
-        <!-- Navigation arrows -->
-        <div class="vl-nav-row">
-          <button class="vl-nav-arrow" data-gsap-slider-control="prev" aria-label="Previous">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-          <button class="vl-nav-arrow" data-gsap-slider-control="next" aria-label="Next">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
-        </div>
-
-        <!-- Slider collection -->
-        <div data-cursor-zone="neutral-600" data-gsap-slider-collection=""
-             class="gsap-slider__collection is--products">
-          <div data-gsap-slider-list="" class="gsap-slider__list">
-
-            <!-- Card 1: Dayne -->
-            <div data-gsap-slider-item-status="active" data-gsap-slider-item="" class="gsap-slider__item">
-              <div class="product-card vlance-video-card">
-                <div class="product-card__before"></div>
-                <wistia-player class="vlance-video-bg" media-id="39p9d9cou2" aspect="0.5625" autoplay="false" silent-autoplay="false" big-play-button="true"></wistia-player>
-                <div class="vlance-video-overlay">
-                  <div class="vlance-video-info">
-                    <span class="vlance-video-tag">TikTok Shop video</span>
-                    <span class="vlance-video-name">Dayne</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 2: Anna -->
-            <div data-gsap-slider-item-status="inview" data-gsap-slider-item="" class="gsap-slider__item">
-              <div class="product-card vlance-video-card">
-                <div class="product-card__before"></div>
-                <wistia-player class="vlance-video-bg" media-id="4vnnq886hl" aspect="0.5625" autoplay="false" silent-autoplay="false" big-play-button="true"></wistia-player>
-                <div class="vlance-video-overlay">
-                  <div class="vlance-video-info">
-                    <span class="vlance-video-tag">TikTok Shop video</span>
-                    <span class="vlance-video-name">Anna</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 3: Lee -->
-            <div data-gsap-slider-item-status="inview" data-gsap-slider-item="" class="gsap-slider__item">
-              <div class="product-card vlance-video-card">
-                <div class="product-card__before"></div>
-                <wistia-player class="vlance-video-bg" media-id="935jjrrrfb" aspect="0.5625" autoplay="false" silent-autoplay="false" big-play-button="true"></wistia-player>
-                <div class="vlance-video-overlay">
-                  <div class="vlance-video-info">
-                    <span class="vlance-video-tag">Organic video</span>
-                    <span class="vlance-video-name">Lee</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 4: Maze -->
-            <div data-gsap-slider-item-status="inview" data-gsap-slider-item="" class="gsap-slider__item">
-              <div class="product-card vlance-video-card">
-                <div class="product-card__before"></div>
-                <wistia-player class="vlance-video-bg" media-id="m7vdy6618q" aspect="0.5625" autoplay="false" silent-autoplay="false" big-play-button="true"></wistia-player>
-                <div class="vlance-video-overlay">
-                  <div class="vlance-video-info">
-                    <span class="vlance-video-tag">Creative challenge video</span>
-                    <span class="vlance-video-name">Maze</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 5: Amanda -->
-            <div data-gsap-slider-item-status="inview" data-gsap-slider-item="" class="gsap-slider__item">
-              <div class="product-card vlance-video-card">
-                <div class="product-card__before"></div>
-                <wistia-player class="vlance-video-bg" media-id="kpi726d8v2" aspect="0.5625" autoplay="false" silent-autoplay="false" big-play-button="true"></wistia-player>
-                <div class="vlance-video-overlay">
-                  <div class="vlance-video-info">
-                    <span class="vlance-video-tag">TikTok Shop video</span>
-                    <span class="vlance-video-name">Amanda</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 6: Cari -->
-            <div data-gsap-slider-item-status="inview" data-gsap-slider-item="" class="gsap-slider__item">
-              <div class="product-card vlance-video-card">
-                <div class="product-card__before"></div>
-                <wistia-player class="vlance-video-bg" media-id="bqvhilc8cl" aspect="0.5625" autoplay="false" silent-autoplay="false" big-play-button="true"></wistia-player>
-                <div class="vlance-video-overlay">
-                  <div class="vlance-video-info">
-                    <span class="vlance-video-tag">TikTok Shop video</span>
-                    <span class="vlance-video-name">Cari</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 7: Maddie -->
-            <div data-gsap-slider-item-status="inview" data-gsap-slider-item="" class="gsap-slider__item">
-              <div class="product-card vlance-video-card">
-                <div class="product-card__before"></div>
-                <wistia-player class="vlance-video-bg" media-id="c8nrng6v6y" aspect="0.5625" autoplay="false" silent-autoplay="false" big-play-button="true"></wistia-player>
-                <div class="vlance-video-overlay">
-                  <div class="vlance-video-info">
-                    <span class="vlance-video-tag">TikTok Shop video</span>
-                    <span class="vlance-video-name">Maddie</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 8: Susan -->
-            <div data-gsap-slider-item-status="inview" data-gsap-slider-item="" class="gsap-slider__item">
-              <div class="product-card vlance-video-card">
-                <div class="product-card__before"></div>
-                <wistia-player class="vlance-video-bg" media-id="ca7j2ldxqj" aspect="0.5625" autoplay="false" silent-autoplay="false" big-play-button="true"></wistia-player>
-                <div class="vlance-video-overlay">
-                  <div class="vlance-video-info">
-                    <span class="vlance-video-tag">TikTok Shop video</span>
-                    <span class="vlance-video-name">Susan</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div><!-- /.gsap-slider__list -->
-        </div><!-- /.gsap-slider__collection -->
-      </div><!-- /.gsap-slider -->
-    </div><!-- /.product-slider -->
+    </div>
+    <div class="work-strip" data-reveal>
+        <figure class="work-card" data-video="dayne">
+          <div class="product-card"><div class="product-card__before"></div><div class="pc-frame"><img src="media/work/dayne.webp" width="720" height="1280" alt="" loading="lazy" draggable="false"><span class="pc-name">Dayne</span></div></div>
+        </figure>
+        <figure class="work-card" data-video="anna">
+          <div class="product-card"><div class="product-card__before"></div><div class="pc-frame"><img src="media/work/anna.webp" width="720" height="1280" alt="" loading="lazy" draggable="false"><span class="pc-name">Anna</span></div></div>
+        </figure>
+        <figure class="work-card" data-video="lee">
+          <div class="product-card"><div class="product-card__before"></div><div class="pc-frame"><img src="media/work/lee.webp" width="720" height="1280" alt="" loading="lazy" draggable="false"><span class="pc-name">Lee</span></div></div>
+        </figure>
+        <figure class="work-card" data-video="maze">
+          <div class="product-card"><div class="product-card__before"></div><div class="pc-frame"><img src="media/work/maze.webp" width="720" height="1280" alt="" loading="lazy" draggable="false"><span class="pc-name">Maze</span></div></div>
+        </figure>
+        <figure class="work-card" data-video="amanda">
+          <div class="product-card"><div class="product-card__before"></div><div class="pc-frame"><img src="media/work/amanda.webp" width="720" height="1280" alt="" loading="lazy" draggable="false"><span class="pc-name">Amanda</span></div></div>
+        </figure>
+        <figure class="work-card" data-video="cari">
+          <div class="product-card"><div class="product-card__before"></div><div class="pc-frame"><img src="media/work/cari.webp" width="720" height="1280" alt="" loading="lazy" draggable="false"><span class="pc-name">Cari</span></div></div>
+        </figure>
+        <figure class="work-card" data-video="maddie">
+          <div class="product-card"><div class="product-card__before"></div><div class="pc-frame"><img src="media/work/maddie.webp" width="720" height="1280" alt="" loading="lazy" draggable="false"><span class="pc-name">Maddie</span></div></div>
+        </figure>
+        <figure class="work-card" data-video="susan">
+          <div class="product-card"><div class="product-card__before"></div><div class="pc-frame"><img src="media/work/susan.webp" width="720" height="1280" alt="" loading="lazy" draggable="false"><span class="pc-name">Susan</span></div></div>
+        </figure>
+    </div>
   </section>
 
   <!-- ═══════════════ 06 · WHY VLANCE ═══════════════
-       Do it yourself / Vlance, one line each. $4.80 = the credit plans' $240 for 50 credits, a normal video is 1 credit: change it with the prices. -->
+       What creators run into, and what Vlance does about it (the owner's words, 22 Dec 2026). -->
   <section class="why" id="why-vlance">
     <div class="container">
       <h2>Why creators <em>choose Vlance.</em></h2>
-      <div class="why-table" role="table" aria-label="Doing it yourself compared with Vlance" data-reveal>
+      <div class="why-table" role="table" aria-label="Problems creators have, and how Vlance solves them" data-reveal>
         <div class="why-row why-head" role="row">
-          <span role="columnheader">Do it yourself</span>
+          <span role="columnheader" aria-label="The problem"></span>
           <span class="why-us" role="columnheader">vlance<i>.</i></span>
         </div>
         <div class="why-row" role="row">
-          <p role="cell">Spend your evening cutting one video</p>
-          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>Upload it and enjoy your evening</p>
+          <p role="cell">My editor keeps missing deadlines.</p>
+          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>No problem, we'll assign another one from the team!</p>
         </div>
         <div class="why-row" role="row">
-          <p role="cell">You're sick, nothing gets posted</p>
-          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>A full team, so fewer missed deadlines</p>
+          <p role="cell">A product is taking off and I need more videos.</p>
+          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>Put more editors behind what's already selling.</p>
         </div>
         <div class="why-row" role="row">
-          <p role="cell">Guess what works on TikTok Shop</p>
-          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>Editors experienced in TikTok Shop and UGC ads</p>
+          <p role="cell">By the time my video's edited, the product is sold out.</p>
+          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>Get your videos back within 24 hours, or use extra credits for even faster delivery.</p>
         </div>
         <div class="why-row" role="row">
-          <p role="cell">Hunt for hooks, captions and sounds</p>
-          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>Hooks, zooms, captions and sounds, all done</p>
+          <p role="cell">I don't want to wait hours just to change captions.</p>
+          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>Make quick changes yourself with our built-in editor.</p>
         </div>
         <div class="why-row" role="row">
-          <p role="cell">The brand wants changes? Start over</p>
-          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>We follow the brief and fix brand changes too</p>
-        </div>
-        <div class="why-row" role="row">
-          <p role="cell">Pay with your free time</p>
-          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>From $4.80 a video, and the first one is free</p>
+          <p role="cell">I'm tired of switching between five different apps.</p>
+          <p class="why-us" role="cell"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg>One app for your entire editing workflow.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ═══════════════ 06b · PRICING ═══════════════
-       Two cards: Free trial / Credit plans. -->
+       2 credits = one talking-head video up to 5 minutes. What a video costs follows the app (app/vlance/credits.py):
+       by type 2 or 4, by length 2 / 4 / 6, the higher one counts.
+       Prices and days are written here in the cards, in the compare table, and in words in the FAQ and refund.html. -->
   <section class="vl-pricing-section" id="pricing">
     <div class="container">
-      <h2 class="h-l vl-pricing-heading">Simple pricing.</h2>
-      <p class="vl-pricing-sub"><span>Every plan runs for 60 days.</span> <span>Start yours today.</span></p>
+      <h2 class="vl-pricing-heading">Simple <em>pricing.</em></h2>
 
       <div class="vl-pricing-grid" data-reveal>
-
-        <!-- Free trial -->
         <div class="vl-price-card">
-          <span class="vl-price-name">Free trial</span>
-          <div class="vl-price-amount"><span class="vl-price-num">$0</span></div>
-          <p class="vl-price-sub">See our work on your own footage before you pay anything.</p>
-          <ul class="vl-price-list">
-            <li>Get a free test video</li>
-            <li>Same system as paid plans</li>
-            <li>Same editors as paid plans</li>
-            <li>No card required</li>
-          </ul>
-          <a href="https://forms.gle/pR8P6YxU4mV4t3Qc9" target="_blank" rel="noopener" class="btn vl-price-btn">Start free trial</a>
-        </div>
-
-        <!-- Credit plans: $4.80 per credit. Each switch button carries its own
-             data-credits / data-price, copied into the card by
-             initPricingPlans() (vlance.js) — change prices here, not in JS. -->
-        <div class="vl-price-card vl-price-card--featured" data-pricing-plans>
-          <span class="vl-price-name">Credit plans</span>
-          <div class="vl-price-switch" role="tablist" aria-label="Credits">
-            <button class="vl-price-opt is-active" role="tab" aria-selected="true" data-credits="50" data-price="$240"><span class="vl-price-opt__num">50</span><span class="vl-price-opt__lbl">credits</span></button>
-            <button class="vl-price-opt" role="tab" aria-selected="false" data-credits="100" data-price="$480"><span class="vl-price-opt__num">100</span><span class="vl-price-opt__lbl">credits</span></button>
-            <button class="vl-price-opt" role="tab" aria-selected="false" data-credits="150" data-price="$720"><span class="vl-price-opt__num">150</span><span class="vl-price-opt__lbl">credits</span></button>
+          <div class="vl-price-tile">
+            <canvas aria-hidden="true"></canvas>
+            <h3>Free trial</h3>
+            <p class="vl-price-num">$0</p>
+            <p class="vl-price-terms">1 free test video</p>
           </div>
-          <div class="vl-price-amount"><span class="vl-price-num" data-plan-price>$240</span><span class="vl-price-unit">/ <span data-plan-credits>50</span> credits for <b class="vl-price-days">60 days</b></span></div>
-          <p class="vl-price-sub">Each video uses credits based on its difficulty.</p>
-
-          <div class="vl-price-type">
-            <div class="vl-price-type-head"><span>Normal video</span><span>1 credit</span></div>
+          <a href="https://forms.gle/pR8P6YxU4mV4t3Qc9" target="_blank" rel="noopener" class="vl-price-btn">Get my first video free</a>
+          <div class="vl-price-group">
+            <h4>Included</h4>
             <ul class="vl-price-list">
-              <li>Cutting pauses</li>
-              <li>Removing duplicate takes</li>
-              <li>Zoom ins and zoom outs</li>
-              <li>Hook text</li>
-              <li>Up to 3 overlays (image or video)</li>
-              <li>Raw footage up to 5 minutes long</li>
-              <li>2 revisions</li>
+              <li>Same editors as paid plans</li>
+              <li>Same app as paid plans</li>
+              <li>No card required</li>
             </ul>
           </div>
-
-          <div class="vl-price-type">
-            <div class="vl-price-type-head"><span>Harder video</span><span>1.7 credits</span></div>
+        </div>
+        <div class="vl-price-card">
+          <div class="vl-price-tile">
+            <canvas aria-hidden="true"></canvas>
+            <h3>100 credits</h3>
+            <p class="vl-price-num">$195</p>
+            <p class="vl-price-terms">One-time payment<br>Credits last 30 days</p>
+          </div>
+          <a href="https://forms.gle/pR8P6YxU4mV4t3Qc9" target="_blank" rel="noopener" class="vl-price-btn">Get started</a>
+          <div class="vl-price-group">
+            <h4>Included</h4>
             <ul class="vl-price-list">
-              <li>Everything in Normal</li>
-              <li>B-roll footage</li>
-              <li>Split screen videos</li>
-              <li>Sound effects</li>
-              <li>Captions</li>
+              <li><span>100 credits <br>(50 talking-head videos)</span></li>
+              <li>24-hour turnaround</li>
+              <li>15 GB of cloud storage</li>
+              <li>2 revision rounds</li>
+              <li>In-app chat</li>
+              <li>In-app timeline and editor</li>
+              <li>Cut mistakes</li>
+              <li>Customize captions and text</li>
+              <li>J-cuts</li>
+              <li>Zooms and sound effects</li>
+              <li>Image and video overlays</li>
               <li>Basic color grading</li>
-              <li>Raw footage up to 10 minutes long</li>
+              <li>Basic sound filters</li>
+              <li><span>Trendy video styles</span><button class="vl-tip" type="button" aria-label="Which video styles?" aria-describedby="styles-1">?</button><span class="vl-tip-box" role="tooltip" id="styles-1">Talking-head, B-roll, split screen and voiceover videos.</span></li>
             </ul>
           </div>
-
-          <a href="https://forms.gle/pR8P6YxU4mV4t3Qc9" target="_blank" rel="noopener" class="btn vl-price-btn">Get started</a>
         </div>
+        <div class="vl-price-card">
+          <div class="vl-price-tile vl-price-tile--top">
+            <canvas aria-hidden="true"></canvas>
+            <h3>200 credits</h3>
+            <span class="vl-price-tag">Save 10%</span>
+            <p class="vl-price-num">$350</p>
+            <p class="vl-price-terms">One-time payment<br>Credits last 60 days</p>
+          </div>
+          <a href="https://forms.gle/pR8P6YxU4mV4t3Qc9" target="_blank" rel="noopener" class="vl-price-btn">Get started</a>
+          <div class="vl-price-group">
+            <h4>Included</h4>
+            <ul class="vl-price-list">
+              <li><span>200 credits <br>(100 talking-head videos)</span></li>
+              <li>24-hour turnaround</li>
+              <li>25 GB of cloud storage</li>
+              <li>3 revision rounds</li>
+              <li>In-app chat</li>
+              <li>In-app timeline and editor</li>
+              <li>Cut mistakes</li>
+              <li>Customize captions and text</li>
+              <li>J-cuts</li>
+              <li>Zooms and sound effects</li>
+              <li>Image and video overlays</li>
+              <li>Basic color grading</li>
+              <li>Basic sound filters</li>
+              <li><span>Trendy video styles</span><button class="vl-tip" type="button" aria-label="Which video styles?" aria-describedby="styles-2">?</button><span class="vl-tip-box" role="tooltip" id="styles-2">Talking-head, B-roll, split screen and voiceover videos.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="vl-price-card">
+          <div class="vl-price-tile">
+            <canvas aria-hidden="true"></canvas>
+            <h3>300 credits</h3>
+            <span class="vl-price-tag">Save 10%</span>
+            <p class="vl-price-num">$525</p>
+            <p class="vl-price-terms">One-time payment<br>Credits last 90 days</p>
+          </div>
+          <a href="https://forms.gle/pR8P6YxU4mV4t3Qc9" target="_blank" rel="noopener" class="vl-price-btn">Get started</a>
+          <div class="vl-price-group">
+            <h4>Included</h4>
+            <ul class="vl-price-list">
+              <li><span>300 credits <br>(150 talking-head videos)</span></li>
+              <li>24-hour turnaround</li>
+              <li>40 GB of cloud storage</li>
+              <li>3 revision rounds</li>
+              <li>In-app chat</li>
+              <li>In-app timeline and editor</li>
+              <li>Cut mistakes</li>
+              <li>Customize captions and text</li>
+              <li>J-cuts</li>
+              <li>Zooms and sound effects</li>
+              <li>Image and video overlays</li>
+              <li>Basic color grading</li>
+              <li>Basic sound filters</li>
+              <li><span>Trendy video styles</span><button class="vl-tip" type="button" aria-label="Which video styles?" aria-describedby="styles-3">?</button><span class="vl-tip-box" role="tooltip" id="styles-3">Talking-head, B-roll, split screen and voiceover videos.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
 
+      <div class="vl-details">
+        <button class="vl-details-toggle" type="button" aria-expanded="false" aria-controls="pricing-details">See full details</button>
+        <div class="vl-details-body" id="pricing-details"><div>
+
+          <div class="vl-details-block">
+            <table class="vl-table vl-table--cost" aria-label="What a video costs" aria-describedby="vl-cost-note">
+              <thead>
+                <tr>
+                  <th scope="col">Footage length</th>
+                  <th scope="col">With voiceover</th>
+                  <th scope="col">Without voiceover</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Up to 5 minutes</th><td>2 credits</td><td>4 credits</td></tr>
+                <tr><th scope="row">Up to 10 minutes</th><td>4 credits</td><td>4 credits</td></tr>
+                <tr><th scope="row">Up to 15 minutes</th><td>6 credits</td><td>6 credits</td></tr>
+              </tbody>
+            </table>
+            <p class="vl-details-note" id="vl-cost-note">Footage length is all the clips of one video added together, before editing. 15 minutes is the most you can send for one video.</p>
+          </div>
+
+          <div class="vl-details-block">
+            <h3>Compare plans</h3>
+            <table class="vl-table vl-table--plans">
+              <thead><tr><td></td><th scope="col">Free trial</th><th scope="col">100 credits</th><th scope="col">200 credits</th><th scope="col">300 credits</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Price</th><td>$0</td><td>$195</td><td>$350</td><td>$525</td></tr>
+                <tr><th scope="row">Talking-head videos</th><td>1</td><td>50</td><td>100</td><td>150</td></tr>
+                <tr><th scope="row">Saving per video</th><td>–</td><td>–</td><td>10%</td><td>10%</td></tr>
+                <tr><th scope="row">Credits last</th><td>–</td><td>30 days</td><td>60 days</td><td>90 days</td></tr>
+                <tr><th scope="row">Cloud storage</th><td>–</td><td>15 GB</td><td>25 GB</td><td>40 GB</td></tr>
+                <tr><th scope="row">Saved custom styles</th><td>–</td><td>1</td><td>5</td><td>15</td></tr>
+                <tr><th scope="row">Custom sound library</th><td>–</td><td>5 sounds</td><td>10 sounds</td><td>15 sounds</td></tr>
+                <tr><th scope="row">Bulk video downloads</th><td>–</td><td>–</td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">Your own editor</th><td><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg><span class="vl-sr">Yes</span></td><td><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg><span class="vl-sr">Yes</span></td><td><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg><span class="vl-sr">Yes</span></td><td><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg><span class="vl-sr">Yes</span></td></tr>
+                <tr><th scope="row">Edit it yourself in our app</th><td><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg><span class="vl-sr">Yes</span></td><td><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg><span class="vl-sr">Yes</span></td><td><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg><span class="vl-sr">Yes</span></td><td><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3.5 10.5 4.2 4.2 8.8-9.4"/></svg><span class="vl-sr">Yes</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="vl-details-block">
+            <h3 id="vl-included-title">What’s included in each video</h3>
+            <table class="vl-table vl-table--included" aria-labelledby="vl-included-title">
+              <thead>
+                <tr>
+                  <th scope="col">Editing feature</th>
+                  <th scope="col">Free trial</th>
+                  <th scope="col">100 credits</th>
+                  <th scope="col">200 credits</th>
+                  <th scope="col">300 credits</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Revision rounds</th><td>2</td><td>2</td><td>3</td><td>3</td></tr>
+                <tr><th scope="row">Cutting pauses</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">Removing duplicate takes</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">Zoom ins and zoom outs</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">Hook text</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">Captions</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">B-roll footage</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">Split screen</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">Image and video overlays</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">Sound effects</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+                <tr><th scope="row">Basic color grading</th><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td><td><span class="vl-included">Included</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div></div>
       </div>
     </div>
   </section>
@@ -562,25 +548,51 @@
        animation, rotating icon) modeled on the accordion from the Evander
        Media site reference; restyled to Vlance's own type/colour system
        rather than its blue/dark theme. Single stacked column, each item its
-       own card, "{ n }" numbering auto-generated by CSS counter (see
-       .vl-faq-item in vlance.css) — add/remove/reorder items here and the
-       numbers stay correct with no HTML change. Logic lives in
-       initFaqAccordion() (vlance.js). -->
+       own card. Logic lives in initFaqAccordion() (vlance.js). -->
   <section class="vl-faq-section" id="faq">
-    <div class="container">
-      <h2 class="h-l vl-faq-heading">Questions,<br>answered.</h2>
+    <div class="container vl-faq-grid">
+      <h2 class="vl-faq-heading">Questions, <em>answered.</em></h2>
 
       <div class="vl-faq-list" data-reveal>
 
         <div class="vl-faq-item">
           <button class="vl-faq-toggle" aria-expanded="false">
-            <h3 class="vl-faq-question">How do I upload videos?</h3>
+            <h3 class="vl-faq-question">Can I try Vlance before paying?</h3>
             <span class="vl-faq-icon" aria-hidden="true"></span>
           </button>
-          <div class="vl-faq-answer">
-            <p><span class="vl-faq-line">You will get your own Google Drive Folder, where you can upload your files.</span>
-               <span class="vl-faq-line">Alternatively, you can use our web app to upload links if you don't use Google Drive.</span></p>
-          </div>
+          <div class="vl-faq-answer"><div>
+            <p><span class="vl-faq-line">Absolutely. Your first video is on us and will be edited by the same team you'll work with as a paying customer.</span></p>
+          </div></div>
+        </div>
+
+        <div class="vl-faq-item">
+          <button class="vl-faq-toggle" aria-expanded="false">
+            <h3 class="vl-faq-question">How is Vlance so fast?</h3>
+            <span class="vl-faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="vl-faq-answer"><div>
+            <p><span class="vl-faq-line">Over our years of experience, Vlance has built a combination of tools, apps and a highly skilled team, allowing us to provide fast service at affordable pricing.</span></p>
+          </div></div>
+        </div>
+
+        <div class="vl-faq-item">
+          <button class="vl-faq-toggle" aria-expanded="false">
+            <h3 class="vl-faq-question">What if I don't like my editor?</h3>
+            <span class="vl-faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="vl-faq-answer"><div>
+            <p><span class="vl-faq-line">Simply let your manager know and we'll match you with someone else on the team.</span></p>
+          </div></div>
+        </div>
+
+        <div class="vl-faq-item">
+          <button class="vl-faq-toggle" aria-expanded="false">
+            <h3 class="vl-faq-question">Can I make changes to the videos myself?</h3>
+            <span class="vl-faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="vl-faq-answer"><div>
+            <p><span class="vl-faq-line">Our built-in editor gives you access to the timeline, so you can make any adjustments without waiting for your editor.</span></p>
+          </div></div>
         </div>
 
         <div class="vl-faq-item">
@@ -588,12 +600,10 @@
             <h3 class="vl-faq-question">How do credits work?</h3>
             <span class="vl-faq-icon" aria-hidden="true"></span>
           </button>
-          <div class="vl-faq-answer">
-            <p><span class="vl-faq-line">You can choose a plan with 50, 100 or 150 credits.</span></p>
-            <p><span class="vl-faq-line">Each video uses credits based on its difficulty: a normal video uses 1 credit, and a harder video uses 1.7 credits. They're subtracted from your balance after each video is completed.</span></p>
-            <p><span class="vl-faq-line">Credits expire after 60 days. Your plan ends once you have less than 1 credit left.</span></p>
-            <p><span class="vl-faq-line">Example: If your plan includes 50 credits and all your videos are normal, you would get 50 videos.</span></p>
-          </div>
+          <div class="vl-faq-answer"><div>
+            <p><span class="vl-faq-line">Credits are deducted based on the complexity of each video and its length.</span></p>
+            <p><span class="vl-faq-line">A simple talking-head video costs 2 credits, while more complex videos cost more because they take longer to edit.</span></p>
+          </div></div>
         </div>
 
         <div class="vl-faq-item">
@@ -601,12 +611,15 @@
             <h3 class="vl-faq-question">How long does my plan last?</h3>
             <span class="vl-faq-icon" aria-hidden="true"></span>
           </button>
-          <div class="vl-faq-answer">
-            <p><span class="vl-faq-line">Plans are valid for 60 days from the date of purchase.</span></p>
-            <p><span class="vl-faq-line">Plans also expire when you have less than 1 credit remaining.</span></p>
-            <p><span class="vl-faq-line">Unused credits do not roll over to the next plan.</span></p>
-            <p><span class="vl-faq-line">Refunds are not available for unused credits.</span></p>
-          </div>
+          <div class="vl-faq-answer"><div>
+            <p>Your plan starts on the day you buy it.</p>
+            <dl class="vl-plan-days">
+              <dt>100 credits</dt><dd>30 days</dd>
+              <dt>200 credits</dt><dd>60 days</dd>
+              <dt>300 credits</dt><dd>90 days</dd>
+            </dl>
+            <p>Your plan ends early if your balance drops below 1 credit. Unused credits don’t roll over and can’t be refunded.</p>
+          </div></div>
         </div>
 
         <div class="vl-faq-item">
@@ -614,33 +627,11 @@
             <h3 class="vl-faq-question">How do I pay?</h3>
             <span class="vl-faq-icon" aria-hidden="true"></span>
           </button>
-          <div class="vl-faq-answer">
+          <div class="vl-faq-answer"><div>
             <p><span class="vl-faq-line">Before editing starts, you will receive one invoice from your manager.</span></p>
             <p><span class="vl-faq-line">We handle all invoices through Payoneer.</span></p>
             <p><span class="vl-faq-line">You can pay the invoice by card or any other available payment option.</span></p>
-          </div>
-        </div>
-
-        <div class="vl-faq-item">
-          <button class="vl-faq-toggle" aria-expanded="false">
-            <h3 class="vl-faq-question">Who will edit my videos?</h3>
-            <span class="vl-faq-icon" aria-hidden="true"></span>
-          </button>
-          <div class="vl-faq-answer">
-            <p><span class="vl-faq-line">We have multiple editors available to work on your projects.</span>
-               <span class="vl-faq-line">We never rely on just one editor.</span>
-               <span class="vl-faq-line">This way we make sure your videos are always finished on time.</span></p>
-          </div>
-        </div>
-
-        <div class="vl-faq-item">
-          <button class="vl-faq-toggle" aria-expanded="false">
-            <h3 class="vl-faq-question">How can the editor replicate my style?</h3>
-            <span class="vl-faq-icon" aria-hidden="true"></span>
-          </button>
-          <div class="vl-faq-answer">
-            <p><span class="vl-faq-line">Your manager will send you a Google Form where you can share style examples, fonts, sound effects, and more.</span></p>
-          </div>
+          </div></div>
         </div>
 
         <div class="vl-faq-item">
@@ -648,12 +639,10 @@
             <h3 class="vl-faq-question">How do revisions work?</h3>
             <span class="vl-faq-icon" aria-hidden="true"></span>
           </button>
-          <div class="vl-faq-answer">
-            <p><span class="vl-faq-line">Each project includes 2 revisions.</span>
-               <span class="vl-faq-line">You can write all your revisions as soon as the editor uploads the videos.</span>
-               <span class="vl-faq-line">Revisions are done as soon as possible.</span></p>
-            <p><span class="vl-faq-line">For a small extra fee, you can also have our manager review your videos first.</span></p>
-          </div>
+          <div class="vl-faq-answer"><div>
+            <p><span class="vl-faq-line">Each project has a built-in chat with your editor, where you can request whatever you need.</span></p>
+            <p><span class="vl-faq-line">All revisions are subject to our revision policy.</span></p>
+          </div></div>
         </div>
 
         <div class="vl-faq-item">
@@ -661,23 +650,19 @@
             <h3 class="vl-faq-question">What if I work with brands?</h3>
             <span class="vl-faq-icon" aria-hidden="true"></span>
           </button>
-          <div class="vl-faq-answer">
-            <p><span class="vl-faq-line">You can send us the brief or examples the brand sends you, and we'll follow them when editing your videos.</span>
-               <span class="vl-faq-line">We'll also fix any revisions requested by the brand.</span></p>
-          </div>
+          <div class="vl-faq-answer"><div>
+            <p><span class="vl-faq-line">Send us the brand's brief, examples and requirements and we will handle the rest.</span></p>
+          </div></div>
         </div>
 
       </div>
     </div>
-
-    <!-- Red swell that rises out of this section into the contact block below,
-         so the panel colour hands off to the brand red instead of hard-cutting.
-         Scrubbed by initContactTransition(). -->
-    <div class="vl-red-swell" aria-hidden="true"></div>
   </section>
 
   <!-- ═══════════════ 08 · CONTACT ═══════════════ -->
   <section class="vlance-contact-section" id="contact">
+    <!-- The red curve above this section, scrubbed by initContactTransition() -->
+    <div class="vl-red-swell" aria-hidden="true"></div>
 
     <div class="vlance-contact-inner">
       <div class="vlance-contact-heading">
@@ -687,18 +672,27 @@
 
       <div class="vlance-contact-actions">
         <!-- Contact form button -->
-        <a href="https://forms.gle/pR8P6YxU4mV4t3Qc9" target="_blank" rel="noopener" class="vlance-contact-btn">Start Today</a>
+        <a href="https://forms.gle/pR8P6YxU4mV4t3Qc9" target="_blank" rel="noopener" class="vlance-contact-btn">
+          Get my first video free
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16m-7-7 7 7-7 7"/>
+          </svg>
+        </a>
       </div>
 
-      <!-- Built from clients.js by buildContactClientCircles() (vlance.js) —
-           same single source of truth as the carousel. Label's count is
-           filled in from clients.js too, "25+" here is just the no-JS
-           fallback. -->
-      <div class="vlance-contact-clients-wrap">
-        <p class="vlance-contact-clients-label">Trusted by 25+ other creators</p>
-        <div class="vlance-contact-clients" aria-hidden="true"></div>
-      </div>
     </div>
+
+    <!-- The logo as wide as the page, standing on its bottom edge; it rises in initContactReveal() -->
+    <div class="vl-end-mark" aria-hidden="true"><span>v</span><span>l</span><span>a</span><span>n</span><span>c</span><span>e</span><span>.</span></div>
+
+    <footer class="vl-legal">
+      <p>© 2026 Vlance. All rights reserved.</p>
+      <nav aria-label="Legal">
+        <a href="https://app.vlanceagency.com/terms">Terms of Service</a>
+        <a href="https://app.vlanceagency.com/privacy">Privacy Policy</a>
+        <a href="refund.html">Refund Policy</a>
+      </nav>
+    </footer>
 
   </section>
 
@@ -706,8 +700,6 @@
 
 <!-- GSAP -->
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/Draggable.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/InertiaPlugin.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js"></script>
 <script src="clients.js"></script>
 <script src="captions-draw.js"></script>

@@ -68,464 +68,10 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     const target = document.querySelector(id);
     if (!target) return;
     e.preventDefault();
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   });
 });
 
-
-// ─── GSAP Slider (horizontalLoop helper) ──────────────────────────────────────
-function horizontalLoop(items, config) {
-  let timeline;
-  items = gsap.utils.toArray(items);
-  config = config || {};
-  gsap.context(() => {
-    const onChange   = config.onChange;
-    let   lastIndex  = 0;
-    const tl = gsap.timeline({
-      repeat:    config.repeat,
-      paused:    config.paused,
-      defaults:  { ease: 'none' },
-      onUpdate:  onChange && function () {
-        const i = tl.closestIndex();
-        if (lastIndex !== i) { lastIndex = i; onChange(items[i], i); }
-      },
-      onReverseComplete: () => tl.totalTime(tl.rawTime() + 100 * tl.duration()),
-    });
-
-    const length  = items.length;
-    const startX  = items[0].offsetLeft;
-    const widths  = [];
-    const xPcts   = [];
-    const offsets = [];
-    const gaps    = [];
-    let   totalW  = 0;
-    const snap    = config.snap === false ? v => v : gsap.utils.snap(config.snap || 1);
-    const center  = config.center;
-    const pad     = parseFloat(config.paddingRight) || 0;
-    const parentEl = center === true
-      ? items[0].parentNode
-      : gsap.utils.toArray(center)[0] || items[0].parentNode;
-
-    const measure = () => {
-      let prev;
-      items.forEach((el, i) => {
-        widths[i]  = parseFloat(gsap.getProperty(el, 'width', 'px'));
-        xPcts[i]   = snap(parseFloat(gsap.getProperty(el, 'x', 'px')) / widths[i] * 100 + gsap.getProperty(el, 'xPercent'));
-        const rect = el.getBoundingClientRect();
-        gaps[i]    = rect.left - (i ? prev.right : parentEl.getBoundingClientRect().left);
-        prev       = rect;
-      });
-      gsap.set(items, { xPercent: i => xPcts[i] });
-      totalW = items[length - 1].offsetLeft + xPcts[length - 1] / 100 * widths[length - 1]
-             - startX + gaps[0] + items[length - 1].offsetWidth * gsap.getProperty(items[length - 1], 'scaleX') + pad;
-    };
-
-    const centreOffset = () => center
-      ? tl.duration() * (parentEl.offsetWidth / 2) / totalW
-      : 0;
-
-    const findNearest = (arr, val, dur) => {
-      let dist = 1e10, idx = 0;
-      arr.forEach((v, i) => {
-        let d = Math.abs(v - val);
-        if (d > dur / 2) d = dur - d;
-        if (d < dist) { dist = d; idx = i; }
-      });
-      return idx;
-    };
-
-    const build = () => {
-      tl.clear();
-      const times = [];
-      const spd   = config.speed || 100;
-      // Centring shift, in px: land the target card in the middle of the
-      // viewport rather than flush against its left edge. `centreOffset()` was
-      // only ever assigned to an unused local in refresh(), so `center` did
-      // nothing and the active card always sat in the leftmost slot. Only the
-      // snap targets move — the tween layout below is untouched — and the loop
-      // wraps the preceding card in on the left to fill the freed slot.
-      const totalDur = totalW / spd;
-      const wrapTime = t => ((t % totalDur) + totalDur) % totalDur;
-      items.forEach((el, i) => {
-        const xPct = xPcts[i];
-        const rawX = xPct / 100 * widths[i];
-        const left = el.offsetLeft + rawX - startX + gaps[0];
-        const right = left + widths[i] * gsap.getProperty(el, 'scaleX');
-        tl.to(el, { xPercent: snap((rawX - right) / widths[i] * 100), duration: right / (config.speed || 100) }, 0)
-          .fromTo(el, { xPercent: snap((rawX - right + totalW) / widths[i] * 100) },
-            { xPercent: xPct, duration: (rawX - right + totalW - rawX) / (config.speed || 100), immediateRender: false }, right / (config.speed || 100))
-          .add('label' + i, left / (config.speed || 100));
-        // Wrapped here rather than left negative: toIdx() routes out-of-range
-        // targets through gsap.utils.wrap(0, 1), which would collapse a
-        // negative time into 0–1s instead of the end of the timeline.
-        times[i] = wrapTime((left - (center ? parentEl.offsetWidth / 2 - widths[i] / 2 : 0)) / spd);
-      });
-      tl.times = times;
-    };
-
-    const refresh = full => {
-      const prog = tl.progress();
-      tl.progress(0, true);
-      measure();
-      if (full) build();
-      const co = centreOffset();
-      tl.progress(prog, true);
-    };
-
-    measure();
-    build();
-
-    // Two wrappers, because a single gsap.utils.wrap(0, 1) was being used for
-    // both progress (0–1) and timeline *times* (0–duration). The 0–1 range is
-    // right for progress but quietly collapsed any time past one second into
-    // the first second of the loop — it only ever looked correct because the
-    // first card's snap time happened to land under 1s.
-    const wrapProg = gsap.utils.wrap(0, 1);
-    const wrapTime = t => gsap.utils.wrap(0, tl.duration())(t);
-    const toIdx  = (idx, vars) => {
-      vars      = vars || {};
-      const cur = tl.current();
-      if (Math.abs(idx - cur) > length / 2) idx += idx > cur ? -length : length;
-      const t = (tl.times || [])[((idx % length) + length) % length];
-      if (t === undefined) return;
-      let target = t;
-      if (target > tl.time() !== idx > cur && idx !== cur) target += tl.duration() * (idx > cur ? 1 : -1);
-      if (target < 0 || target > tl.duration()) vars.modifiers = { time: wrapTime };
-      lastIndex  = ((idx % length) + length) % length;
-      vars.overwrite = true;
-      gsap.killTweensOf(draggable);
-      return vars.duration === 0 ? tl.time(wrapTime(target)) : tl.tweenTo(target, vars);
-    };
-
-    tl.toIndex    = toIdx;
-    tl.closestIndex = force => {
-      const i = findNearest(tl.times || [], tl.time(), tl.duration());
-      if (force) { lastIndex = i; }
-      return i;
-    };
-    tl.current    = () => lastIndex;
-    tl.next       = vars => toIdx(tl.current() + 1, vars);
-    tl.previous   = vars => toIdx(tl.current() - 1, vars);
-    tl.progress(1, true).progress(0, true);
-    if (config.reversed) { tl.vars.onReverseComplete(); tl.reverse(); }
-
-    let draggable;
-    if (config.draggable && typeof Draggable !== 'undefined') {
-      const proxy = document.createElement('div');
-      let   startProg, startX2, ratio, snap2, throwing;
-      // Drag offset has to come from Draggable's own startX/x pair. This read
-      // (startX2 - proxy.x) instead, mixing in the press-init correction that
-      // belongs to snap() — harmless on the very first press, when Draggable's
-      // x is still 0, but from the second press on it threw the progress off
-      // and every later drag snapped straight back to the current card.
-      const updateProg = () => tl.progress(wrapProg(startProg + (draggable.startX - draggable.x) * ratio));
-      const settle     = () => tl.closestIndex(true);
-      draggable = Draggable.create(proxy, {
-        trigger:          items[0].parentNode,
-        type:             'x',
-        overshootTolerance: 0,
-        inertia:          true,
-        // Cards are video players, and Draggable skips presses that land on
-        // "clickable" elements (<video> among them) unless told otherwise — so
-        // a grab starting on the video itself, i.e. almost anywhere on a card,
-        // would never begin a drag. minimumMovement keeps a stationary tap a
-        // click, so the player's own controls still respond.
-        dragClickables:   true,
-        minimumMovement:  6,
-        // Only applied when the caller asks, so desktop keeps Draggable's
-        // defaults. These have to be passed at creation: Draggable reads them
-        // once in its constructor, which is why the Object.assign onto
-        // .vars afterwards never actually took effect.
-        ...(config.dragResistance  != null ? { dragResistance:  config.dragResistance  } : {}),
-        ...(config.throwResistance != null ? { throwResistance: config.throwResistance } : {}),
-        ...(config.maxDuration     != null ? { maxDuration:     config.maxDuration     } : {}),
-        ...(config.minDuration     != null ? { minDuration:     config.minDuration     } : {}),
-        snap(x) {
-          // proxy.x2 was undefined on a plain div, so a barely-moved press
-          // returned NaN and killed the snap. startX2 is the press-init offset.
-          if (Math.abs(startProg / -ratio - this.x) < 10) return snap2 + startX2;
-          const r = -(x * ratio * tl.duration());
-          const w = wrapTime(r);
-          const nearest = tl.times ? tl.times[findNearest(tl.times, w, tl.duration())] : 0;
-          const diff = nearest - w;
-          snap2 = (r + (Math.abs(diff) > tl.duration() / 2 ? diff < 0 ? tl.duration() : -tl.duration() : diff)) / tl.duration() / -ratio;
-          return snap2;
-        },
-        onPressInit() {
-          const x2 = this.x;
-          gsap.killTweensOf(tl);
-          throwing = false;
-          startProg = tl.progress();
-          refresh();
-          ratio    = 1 / totalW;
-          startX2  = startProg / -ratio - x2;
-          gsap.set(proxy, { x: startProg / -ratio });
-        },
-        onDrag: updateProg,
-        onThrowUpdate: updateProg,
-        onRelease() { settle(); throwing = this.isThrowing; },
-        onThrowComplete: settle,
-      })[0];
-      tl.draggable = draggable;
-    }
-    timeline = tl;
-    window.addEventListener('resize', () => refresh(true));
-    refresh(true);
-  });
-  return timeline;
-}
-
-// ─── GSAP Osmo Slider ─────────────────────────────────────────────────────────
-function initOsmoSlider() {
-  const DURATION = 1.5;
-  const EASE     = 'expo.out';
-
-  document.querySelectorAll('[data-gsap-slider-init]').forEach(wrap => {
-    const collection = wrap.querySelector('[data-gsap-slider-collection]');
-    const listEl     = wrap.querySelector('[data-gsap-slider-list]');
-    const slides     = Array.from(wrap.querySelectorAll('[data-gsap-slider-item]'));
-    const controls   = Array.from(wrap.querySelectorAll('[data-gsap-slider-control]'));
-    if (!slides.length) return;
-
-    const rotate = parseFloat(wrap.getAttribute('data-gsap-slider-rotate')) || 0;
-    const style  = getComputedStyle(wrap);
-    const status = style.getPropertyValue('--slider-status').trim();
-    let   spv    = parseFloat(style.getPropertyValue('--slider-spv'));
-
-    const rect = slides[0].getBoundingClientRect();
-    const gap  = parseFloat(getComputedStyle(slides[0]).marginRight) || 0;
-    const W    = rect.width;
-    const H    = rect.height;
-    const step = rotate > 0 ? W : W + gap;
-
-    if (isNaN(spv)) spv = collection.clientWidth / (W + gap);
-    const visible = Math.max(1, Math.min(spv, slides.length));
-    const shown   = Math.ceil(visible);
-
-    if (!(status === 'on' && visible < slides.length)) {
-      wrap.removeAttribute('data-gsap-drag-status');
-      return;
-    }
-    wrap.setAttribute('data-gsap-drag-status', 'grab');
-
-    const mod       = (v, n) => ((v % n) + n) % n;
-    const centered  = wrap.getAttribute('data-gsap-slider-center') === 'true';
-
-    // Update active/inview status and control highlights
-    const setActive = (idx, total) => {
-      const half = Math.floor((shown - 1) / 2);
-      const rest = shown - 1 - half;
-      slides.forEach(s => s.setAttribute('data-gsap-slider-item-status', 'not-active'));
-      slides[mod(idx, total)].setAttribute('data-gsap-slider-item-status', 'active');
-      for (let i = 1; i <= rest; i++)
-        slides[mod(idx + i, total)].setAttribute('data-gsap-slider-item-status', 'inview');
-      for (let i = 1; i <= half; i++)
-        slides[mod(idx - i, total)].setAttribute('data-gsap-slider-item-status', 'inview');
-
-      controls.forEach(btn => {
-        const v = btn.getAttribute('data-gsap-slider-control');
-        if (/^\d+$/.test(v)) {
-          const n = Math.max(0, Math.min(total - 1, parseInt(v, 10) - 1));
-          btn.setAttribute('data-gsap-slider-control-status', n === mod(idx, total) ? 'active' : 'not-active');
-        }
-      });
-    };
-
-    // ── Rotating fan layout (data-gsap-slider-rotate > 0) ──
-    if (rotate > 0) {
-      const total = slides.length;
-      gsap.set(slides, { clearProps: 'position,top,left,marginRight,transform' });
-      slides.forEach(s => s.removeAttribute('data-gsap-slider-item-status'));
-      listEl.style.position = 'relative';
-      listEl.style.height   = H + 'px';
-      slides.forEach(s => gsap.set(s, { xPercent: -50 }));
-
-      // Rotated side cards swing below the centered card's bounding box (the
-      // fan pivot sits far under the cards), so a height based on the
-      // unrotated card (H) is too short and the last stretch of every side
-      // card gets left outside listEl's box. Measure actual rendered edges —
-      // but only of the cards actually in view; off-screen ones sit at much
-      // steeper angles and would inflate the height far more than needed.
-      const syncHeight = () => {
-        const top = listEl.getBoundingClientRect().top;
-        let maxBottom = 0;
-        slides.forEach(s => {
-          if (s.getAttribute('data-gsap-slider-item-status') === 'not-active') return;
-          maxBottom = Math.max(maxBottom, s.getBoundingClientRect().bottom - top);
-        });
-        listEl.style.height = maxBottom + 'px';
-      };
-      window.addEventListener('resize', syncHeight);
-
-      const setters = slides.map(s => gsap.quickSetter(s, 'rotate', 'deg'));
-      const proxy   = document.createElement('div');
-      gsap.set(proxy, { x: 0 });
-
-      const getIdx   = () => -gsap.getProperty(proxy, 'x') / step;
-      const wrapDiff = (v, cur, n) => v - (cur - Math.round((cur - v) / n) * n);
-
-      const render = () => {
-        const idx = getIdx();
-        setters.forEach((set, i) => set(wrapDiff(i, idx, total) * rotate));
-
-        const active = mod(Math.round(idx), total);
-        const h2     = Math.floor((shown - 1) / 2);
-        const r2     = shown - 1 - h2;
-        slides.forEach(s => s.setAttribute('data-gsap-slider-item-status', 'not-active'));
-        slides[active].setAttribute('data-gsap-slider-item-status', 'active');
-        for (let i = 1; i <= r2; i++)
-          slides[mod(active + i, total)].setAttribute('data-gsap-slider-item-status', 'inview');
-        for (let i = 1; i <= h2; i++)
-          slides[mod(active - i, total)].setAttribute('data-gsap-slider-item-status', 'inview');
-
-        controls.forEach(btn => {
-          const v = btn.getAttribute('data-gsap-slider-control');
-          if (/^\d+$/.test(v)) {
-            const n = Math.max(0, Math.min(total - 1, parseInt(v, 10) - 1));
-            btn.setAttribute('data-gsap-slider-control-status', n === active ? 'active' : 'not-active');
-          }
-        });
-      };
-
-      controls.forEach(btn => {
-        btn.disabled = false;
-        const v = btn.getAttribute('data-gsap-slider-control');
-        if (/^\d+$/.test(v)) {
-          const target = Math.max(0, Math.min(total - 1, parseInt(v, 10) - 1));
-          btn.onclick = () => {
-            gsap.killTweensOf(proxy);
-            const cur = getIdx();
-            const dest = -(cur + wrapDiff(target, cur, total)) * step;
-            gsap.to(proxy, { x: dest, duration: DURATION, ease: EASE, onUpdate: render });
-          };
-        } else if (v === 'prev' || v === 'next') {
-          btn.onclick = () => {
-            gsap.killTweensOf(proxy);
-            const cur    = getIdx();
-            const target = mod(Math.round(cur) + (v === 'next' ? 1 : -1), total);
-            const dest   = -(cur + wrapDiff(target, cur, total)) * step;
-            gsap.to(proxy, { x: dest, duration: DURATION, ease: EASE, onUpdate: render });
-          };
-        }
-      });
-
-      wrap._sliderDraggable = Draggable.create(proxy, {
-        type:            'x',
-        trigger:         collection,
-        inertia:         true,
-        maxDuration:     1,
-        minDuration:     0.5,
-        dragResistance:  0.025,
-        throwResistance: 2000,
-        bounds:          null,
-        edgeResistance:  0,
-        snap:            x => Math.round(x / step) * step,
-        onDrag:          render,
-        onThrowUpdate:   render,
-        onThrowComplete: render,
-        onPress:         () => wrap.setAttribute('data-gsap-drag-status', 'grabbing'),
-        onDragStart:     () => wrap.setAttribute('data-gsap-drag-status', 'grabbing'),
-        onRelease:       () => wrap.setAttribute('data-gsap-drag-status', 'grab'),
-        onThrowComplete: () => wrap.setAttribute('data-gsap-drag-status', 'grab'),
-      })[0];
-
-      render();
-      syncHeight();
-      return;
-    }
-
-    // ── Horizontal loop layout ──
-    // Touch used to go through GSAP's Draggable + InertiaPlugin, same as
-    // desktop, just with heavier resistance dialed in. Two problems with
-    // that in practice: (1) InertiaPlugin estimates release velocity from
-    // recent pointer samples, and the very first drag of a page load has
-    // too few of them — an erratic estimate could fling the loop all the
-    // way around before settling back near card 1, which is exactly the
-    // "goes fast and janky, scrolls through everything, lands back on 1"
-    // bug. (2) updateProg() maps drag distance to progress using a ratio
-    // over the FULL loop width (every card, not just one), so with heavy
-    // resistance on top, a whole screen-width swipe barely dented the
-    // progress needed to reach the next card.
-    // Mobile now skips Draggable entirely and instead treats a swipe as a
-    // simple, discrete "go to next/previous card" gesture — the same
-    // toIndex() the arrow buttons already use, so it's exactly one card
-    // per swipe no matter how far or fast you drag. Desktop keeps the
-    // free-drag behavior, untouched.
-    const isTouch = window.innerWidth <= 768;
-    const loop = horizontalLoop(slides, {
-      draggable:    !isTouch,
-      snap:         1,
-      paused:       true,
-      center:       centered ? collection : false,
-      paddingRight: gap,
-      onChange(el, idx) { setActive(idx, slides.length); },
-    });
-    if (!isTouch && loop && loop.draggable) {
-      Object.assign(loop.draggable.vars, {
-        maxDuration:     1,
-        minDuration:     0.5,
-        dragResistance:  0.025,
-        throwResistance: 2000,
-      });
-    }
-    loop && loop.toIndex(0, { duration: 0 });
-    setActive(0, slides.length);
-
-    if (isTouch && loop && collection) {
-      const SWIPE_PX = 30; // minimum horizontal travel to count as an intentional swipe
-      let startX = 0, startY = 0, axis = null;
-
-      const touchStart = e => {
-        const t = e.touches[0];
-        startX = t.clientX;
-        startY = t.clientY;
-        axis = null;
-      };
-      const touchMove = e => {
-        const t = e.touches[0];
-        if (axis === null) {
-          const dx = t.clientX - startX;
-          const dy = t.clientY - startY;
-          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; // ignore jitter
-          axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-        }
-        // Horizontal gesture: own it so the page doesn't scroll along with it.
-        // Vertical: do nothing and let the page scroll normally (touch-action:
-        // pan-y on .gsap-slider__list handles the rest).
-        if (axis === 'x') e.preventDefault();
-      };
-      const touchEnd = e => {
-        if (axis !== 'x') return;
-        const dx = e.changedTouches[0].clientX - startX;
-        if (Math.abs(dx) < SWIPE_PX) return; // too small to count as a swipe
-        const opts = { duration: DURATION, ease: EASE };
-        dx < 0 ? loop.next(opts) : loop.previous(opts);
-      };
-
-      collection.addEventListener('touchstart', touchStart, { passive: true });
-      collection.addEventListener('touchmove',  touchMove,  { passive: false });
-      collection.addEventListener('touchend',   touchEnd,   { passive: true });
-    }
-
-    controls.forEach(btn => {
-      btn.disabled = false;
-      const v = btn.getAttribute('data-gsap-slider-control');
-      if (/^\d+$/.test(v)) {
-        const idx = Math.max(0, Math.min(slides.length - 1, parseInt(v, 10) - 1));
-        btn.onclick = () => loop && loop.toIndex(idx, { duration: DURATION, ease: EASE });
-      } else if (v === 'prev' || v === 'next') {
-        // Only numeric controls were wired here, so the prev/next arrows this
-        // layout actually ships with were inert — the rotate branch above
-        // handles them, this one never did.
-        btn.onclick = () => {
-          if (!loop) return;
-          const opts = { duration: DURATION, ease: EASE };
-          v === 'next' ? loop.next(opts) : loop.previous(opts);
-        };
-      }
-    });
-  });
-}
 
 // ─── CSS marquee (under-nav bar) ──────────────────────────────────────────────
 function initCSSMarquee() {
@@ -535,154 +81,6 @@ function initCSSMarquee() {
       list.style.animationDuration = dur;
     });
   });
-}
-
-// ─── Mute toggle ──────────────────────────────────────────────────────────────
-function initMuteButtons() {
-  document.querySelectorAll('.vlance-mute-btn').forEach(btn => {
-    const card  = btn.closest('.vlance-video-card');
-    const video = card && card.querySelector('.vlance-video-bg');
-    if (!video) return;
-
-    const iconMuted   = btn.querySelector('.vlance-icon-muted');
-    const iconUnmuted = btn.querySelector('.vlance-icon-unmuted');
-
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      video.muted = !video.muted;
-      iconMuted.style.display   = video.muted ? '' : 'none';
-      iconUnmuted.style.display = video.muted ? 'none' : '';
-    });
-  });
-}
-
-// ─── Auto-mute inactive slider cards ──────────────────────────────────────────
-function initAutoMute() {
-  const list = document.querySelector('[data-gsap-slider-list]');
-  if (!list) return;
-
-  function muteInactive() {
-    list.querySelectorAll('[data-gsap-slider-item]').forEach(item => {
-      if (item.getAttribute('data-gsap-slider-item-status') !== 'active') {
-        const video = item.querySelector('.vlance-video-bg');
-        if (video && !video.muted) {
-          video.muted = true;
-          const btn         = item.querySelector('.vlance-mute-btn');
-          const iconMuted   = btn && btn.querySelector('.vlance-icon-muted');
-          const iconUnmuted = btn && btn.querySelector('.vlance-icon-unmuted');
-          if (iconMuted)   iconMuted.style.display   = '';
-          if (iconUnmuted) iconUnmuted.style.display = 'none';
-        }
-      }
-    });
-  }
-
-  new MutationObserver(muteInactive).observe(list, {
-    subtree: true,
-    attributeFilter: ['data-gsap-slider-item-status']
-  });
-}
-
-// ─── Services section scroll animations ───────────────────────────────────────
-function initServiceAnimations() {
-  const section    = document.getElementById('services');
-  if (!section || typeof ScrollTrigger === 'undefined') return;
-
-  const title      = section.querySelector('.product-slider__title .h-l');
-  const desc       = section.querySelector('.product-slider__text');
-  const navBtns    = section.querySelectorAll('.product-slider__nav .button');
-  const paths      = section.querySelectorAll('.vl-slider-track path');
-  const dots       = section.querySelectorAll('.vl-slider-track circle');
-  const ticks      = section.querySelectorAll('.vl-slider-track line');
-  const collection = section.querySelector('[data-gsap-slider-collection]');
-  const cards      = section.querySelectorAll('.vlance-video-card');
-
-  // Prime arc paths for stroke draw-on
-  paths.forEach(p => {
-    const len = p.getTotalLength ? p.getTotalLength() : 1200;
-    gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
-  });
-
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: section,
-      start: 'top 90%',   // fires as section just enters the bottom of viewport
-      end: 'bottom top',  // reverse only once section is fully above viewport
-      toggleActions: 'play none play reverse'
-    }
-  });
-
-  // ── Text ──────────────────────────────────────────────────────────────────
-  tl.from(title, {
-    filter: 'blur(22px)',
-    opacity: 0,
-    y: 32,
-    duration: 1.0,
-    ease: 'power3.out'
-  });
-
-  tl.from(desc, {
-    opacity: 0,
-    y: 14,
-    duration: 0.65,
-    ease: 'power3.out'
-  }, '-=0.65');
-
-  // ── SVG track ─────────────────────────────────────────────────────────────
-  tl.to(paths, {
-    strokeDashoffset: 0,
-    duration: 1.4,
-    ease: 'power2.inOut',
-    stagger: 0.2
-  }, '-=0.5');
-
-  tl.from(ticks, {
-    opacity: 0,
-    duration: 0.25,
-    ease: 'power2.out',
-    stagger: 0.04
-  }, '-=1.1');
-
-  tl.from(dots, {
-    attr: { r: 0 },
-    opacity: 0,
-    duration: 0.35,
-    ease: 'back.out(2.5)',
-    stagger: 0.07
-  }, '-=0.55');
-
-  // Nav buttons are excluded from GSAP — always visible (CSS handles them)
-
-  // ── Videos — absolute position so they start early, parallel to text ─────
-  // fromTo with immediateRender:false, not from(): a `from` tween records its
-  // end state by reading the element, and ScrollTrigger.refresh() (fired on
-  // window load once the Wistia players size themselves) makes it re-read —
-  // by then the tween's own start values are sitting inline, so it captured
-  // opacity:0 and animated 0 → 0, leaving the whole slider permanently blank.
-  // Spelling both ends out explicitly means there is nothing to misread.
-  if (collection) {
-    tl.fromTo(collection,
-      { opacity: 0, y: 60 },
-      { opacity: 1, y: 0, duration: 0.95, ease: 'power3.out', immediateRender: false },
-      0.25);  // absolute: starts at t=0.25s regardless of text timing
-  }
-
-  if (cards.length) {
-    tl.fromTo(cards,
-      { opacity: 0, scale: 0.88, filter: 'blur(10px)' },
-      {
-        opacity: 1,
-        scale: 1,
-        filter: 'blur(0px)',
-        duration: 0.72,
-        ease: 'power3.out',
-        immediateRender: false,
-        // Hand opacity/filter back to the stylesheet so the active/inview
-        // dimming rules aren't outranked by leftover inline values.
-        clearProps: 'opacity,filter'
-      },
-      0.45);  // absolute: starts at t=0.45s — cards visible almost immediately
-  }
 }
 
 // ─── Stats section scroll animations ──────────────────────────────────────────
@@ -861,42 +259,6 @@ function buildClientsCarousel() {
       rowOrders[i].forEach(client => track.appendChild(buildClientCard(client)));
     }
   });
-}
-
-// ─── Contact-section client circles ────────────────────────────────────────
-// A curated set of round avatars in the contact CTA, between the heading and
-// the action buttons — same clients.js data as the carousel. Capped well
-// under the full roster (this is a quiet decorative row, not another wall of
-// faces) and alternates a slight vertical stagger + rotation per slot (CSS
-// nth-child, see .vlance-contact-avatar) for a loose "scattered" arrangement
-// instead of a flat, rigid line.
-function buildContactClientCircles() {
-  const wrap    = document.querySelector('.vlance-contact-clients');
-  const clients = window.VLANCE_CLIENTS;
-  if (!wrap || !Array.isArray(clients) || !clients.length) return;
-
-  const CONTACT_AVATAR_COUNT = 12;
-  // Evenly sampled across the whole list (not just the first 12), so the mix
-  // of longtime clients and newest additions both show up here.
-  const step = Math.max(1, Math.floor(clients.length / CONTACT_AVATAR_COUNT));
-  const picks = [];
-  for (let i = 0; i < clients.length && picks.length < CONTACT_AVATAR_COUNT; i += step) {
-    picks.push(clients[i]);
-  }
-
-  wrap.innerHTML = '';
-  picks.forEach(client => {
-    const img = document.createElement('img');
-    img.className = 'vlance-contact-avatar';
-    img.src = encodeClientPhoto(client.avatar || client.photo); // "avatar" = the img 2 photo for the small circles
-    img.alt = '';
-    img.loading = 'lazy';
-    wrap.appendChild(img);
-  });
-
-  // "Trusted by N+ other creators" — N is the full roster, not just the circles shown above.
-  const label = document.querySelector('.vlance-contact-clients-label');
-  if (label) label.textContent = `Trusted by ${clients.length}+ other creators`;
 }
 
 // ─── "Trusted by N+ creators" — count comes straight from clients.js ──────
@@ -1137,68 +499,83 @@ function initFooterVideoMarquee() {
 // answers). This drives max-height from the real scrollHeight instead, so
 // it animates correctly no matter how long an answer is.
 function initFaqAccordion() {
-  const items = document.querySelectorAll('.vl-faq-item');
-  if (!items.length) return;
-
+  const items = [...document.querySelectorAll('.vl-faq-item')];
+  const set = (item, open) => {
+    item.classList.toggle('is-open', open);
+    item.querySelector('.vl-faq-toggle').setAttribute('aria-expanded', String(open));
+  };
+  // One open at a time. The old one closes while the new one opens, both in CSS and in the same time; the page itself is not scrolled.
   items.forEach(item => {
     const toggle = item.querySelector('.vl-faq-toggle');
-    const answer = item.querySelector('.vl-faq-answer');
-    if (!toggle || !answer) return;
-
     toggle.addEventListener('click', () => {
       const opening = !item.classList.contains('is-open');
-      const topBefore = item.getBoundingClientRect().top;
-
-      items.forEach(other => {
-        if (other === item || !other.classList.contains('is-open')) return;
-        other.classList.remove('is-open');
-        other.querySelector('.vl-faq-toggle')?.setAttribute('aria-expanded', 'false');
-        const otherAnswer = other.querySelector('.vl-faq-answer');
-        if (!otherAnswer) return;
-        // An open answer ABOVE the tapped one would shrink and drag the
-        // tapped question up off screen as it animates — close that one
-        // instantly instead, then correct the scroll below.
-        const above = other.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING;
-        if (above) {
-          otherAnswer.style.transition = 'none';
-          otherAnswer.style.maxHeight = '';
-          void otherAnswer.offsetHeight;
-          otherAnswer.style.transition = '';
-        } else {
-          otherAnswer.style.maxHeight = '';
-        }
-      });
-
-      // Put the tapped question back exactly where the finger was.
-      const shift = item.getBoundingClientRect().top - topBefore;
-      if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
-
-      item.classList.toggle('is-open', opening);
-      toggle.setAttribute('aria-expanded', String(opening));
-      answer.style.maxHeight = opening ? answer.scrollHeight + 'px' : '';
+      const old = items.find(other => other !== item && other.classList.contains('is-open'));
+      if (old && items.indexOf(old) < items.indexOf(item)) {
+        // only when a long answer closing above would carry the pressed question off the top of the screen
+        const top = toggle.getBoundingClientRect().top - old.querySelector('.vl-faq-answer').offsetHeight - 96;
+        if (top < 0) window.scrollBy({ top, behavior: 'smooth' });
+      }
+      if (old) set(old, false);
+      set(item, opening);
+    });
+    // an answer opened or closed: the scroll animations below measure again
+    item.querySelector('.vl-faq-answer').addEventListener('transitionend', e => {
+      if (e.propertyName === 'grid-template-rows' && typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
     });
   });
 }
 
-// ─── Pricing: 50 / 100 / 150 credit switch ──────────────────────────────
-// Each option button holds its own data-credits / data-price; this just
-// copies them into the card.
-function initPricingPlans() {
-  document.querySelectorAll('[data-pricing-plans]').forEach(card => {
-    const opts = card.querySelectorAll('.vl-price-opt');
-    const price = card.querySelector('[data-plan-price]');
-    const credits = card.querySelector('[data-plan-credits]');
-
-    opts.forEach(opt => {
-      opt.addEventListener('click', () => {
-        opts.forEach(o => {
-          o.classList.toggle('is-active', o === opt);
-          o.setAttribute('aria-selected', String(o === opt));
-        });
-        if (price) price.textContent = opt.dataset.price;
-        if (credits) credits.textContent = opt.dataset.credits;
-      });
+// ─── Pricing: one ribbon of thin lines through the four tiles ─────────────────
+// It starts as a thread in the free trial and opens wider with every plan. It stands still and stays faint, behind the text.
+function initPriceTiles() {
+  const tiles = [...document.querySelectorAll('.vl-price-tile')].map(box => ({ box, canvas: box.querySelector('canvas'), w: 0, h: 0 }));
+  if (!tiles.length) return;
+  const LINES = 30;
+  function draw() {
+    tiles.forEach(({ box, canvas, w, h }, i) => {
+      if (!w) return;
+      const ctx = canvas.getContext('2d'), rgb = box.classList.contains('vl-price-tile--top') ? '255, 255, 255' : '92, 82, 58';
+      ctx.clearRect(0, 0, w, h);
+      for (let n = 0; n < LINES; n++) {
+        const side = n / (LINES - 1) * 2 - 1;
+        ctx.strokeStyle = `rgba(${rgb}, ${0.24 - 0.1 * Math.abs(side)})`;
+        ctx.beginPath();
+        for (let x = -4; x <= w + 8; x += 6) {
+          const u = (i + x / w) / tiles.length;      // 0 at the left edge of the first tile, 1 at the right edge of the last
+          const middle = 0.39 - 0.1 * Math.sin(u * 11 + 0.4);
+          const wide = 0.015 + 0.4 * u ** 1.25;
+          ctx.lineTo(x, h * (middle + wide * Math.sin(side * 1.45 + u * 8.5)));
+        }
+        ctx.stroke();
+      }
     });
+  }
+  function measure() {
+    const sharp = Math.min(2, devicePixelRatio || 1);
+    for (const tile of tiles) {
+      tile.w = tile.box.clientWidth; tile.h = tile.box.clientHeight;
+      tile.canvas.width = tile.w * sharp; tile.canvas.height = tile.h * sharp;
+      tile.canvas.getContext('2d').setTransform(sharp, 0, 0, sharp, 0, 0);
+    }
+    draw();
+  }
+  measure();
+  new ResizeObserver(measure).observe(document.querySelector('.vl-pricing-grid'));
+}
+
+// ─── Pricing: the full details that open below the cards ──────────────────────
+function initPricingDetails() {
+  const details = document.querySelector('.vl-details');
+  if (!details) return;
+  const toggle = details.querySelector('.vl-details-toggle'), body = details.querySelector('.vl-details-body');
+  toggle.addEventListener('click', () => {
+    const open = details.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.firstChild.textContent = open ? 'Hide full details' : 'See full details';
+  });
+  // everything below has moved, so the scroll animations there measure again
+  body.addEventListener('transitionend', e => {
+    if (e.target === body && e.propertyName === 'grid-template-rows' && typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
   });
 }
 
@@ -1232,13 +609,14 @@ function initQuoteFaces() {
     box.append(img);
   }
 
-  let w = 0, h = 0, ribbons = WIDE, frame = 0;
+  let w = 0, h = 0, ribbons = WIDE, frame = 0, band = 0;
   function measure() {
     w = box.clientWidth; h = box.clientHeight;
     const sharp = Math.min(2, devicePixelRatio || 1);
     canvas.width = w * sharp; canvas.height = h * sharp;
     ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
     ribbons = innerWidth <= 768 ? PHONE : WIDE;
+    band = (h - cards.offsetHeight) / 2;
     for (const img of Object.values(faces)) img.style.display = 'none';
     for (const [, , name, size] of ribbons.flat()) if (faces[name]) { faces[name].style.display = ''; faces[name].style.width = size + 'rem'; }
     draw(calm ? 0 : performance.now());
@@ -1250,7 +628,10 @@ function initQuoteFaces() {
     ctx.lineWidth = 1;
     ribbons.forEach((ribbon, r) => {
       const points = ribbon.map(([x, y, name, , tilt], k) => {
-        const px = w * x / 100 + 3 * Math.sin(s * 0.42 + k * 2.1 + r), py = h * y / 100 + 5 * Math.sin(s * 0.55 + k * 1.7 + r * 2.6);
+        // On phones the portraits sit in the padding above and below variable-length quotes.
+        const row = r ? h - band * (100 - y) / 18 : band * y / 18;
+        const px = w * x / 100 + 3 * Math.sin(s * 0.42 + k * 2.1 + r);
+        const py = (ribbons === PHONE ? row : h * y / 100) + 5 * Math.sin(s * 0.55 + k * 1.7 + r * 2.6);
         if (faces[name]) faces[name].style.transform = `translate(${px}px, ${py}px) translate(-50%, -50%) rotate(${tilt + 0.8 * Math.sin(s * 0.38 + k * 1.3 + r)}deg)`;
         return [px, py];
       });
@@ -1373,8 +754,19 @@ function initFeatures() {
     ['sound', 'Shining sound 2', -24, 53, 1], ['cap', 'Yellow box', 124, 47, 1], ['cap', 'Captions', -4, 72, 1.1], ['sound', 'Sound effects', 102, 66, 1.1],
     ['sound', 'Coin drop', -22, 90, 1], ['sound', 'Bass drop', 122, 85, 1],
   ];
-  tags.innerHTML = TAGS.map(([kind, name, x, y, size], k) => `<span style="--x:${x};--y:${y};--s:${size};">${ICONS[kind]}${name}</span>`).join('');
-  const tagEls = [...tags.children];
+  const compactTags = [
+    ['zoom', 'Zoom In', 0, 14, 1], ['sound', 'Coin drop', 100, 23, 1],
+    ['cap', 'Spotlight', 0, 45, 1], ['zoom', 'Pinch Zoom', 100, 55, 1],
+    ['cap', 'Captions', 0, 76, 1], ['sound', 'Bass drop', 100, 87, 1],
+  ];
+  let activeTags, tagEls;
+  function layoutTags(small) {
+    const next = small ? compactTags : TAGS;
+    if (next === activeTags) return;
+    activeTags = next;
+    tags.innerHTML = next.map(([kind, name, x, y, size]) => `<span style="--x:${x};--y:${y};--s:${size};">${ICONS[kind]}${name}</span>`).join('');
+    tagEls = [...tags.children];
+  }
 
   // ---- all the movement. One frame: read where the page is once, work out how far along each part is, then only move and fade things.
   // Nothing is pinned and nothing runs by itself, so it goes forwards and backwards exactly with the scroll.
@@ -1386,12 +778,17 @@ function initFeatures() {
   const soft = q => q * q * (3 - 2 * q), out = q => 1 - (1 - q) ** 3;
 
   // sizes and places, measured only when the layout changes
-  let m = null;
+  let m = null, settledTop = null;
   function measure() {
-    const b = body.getBoundingClientRect(), t = talk.getBoundingClientRect(), s = slot.getBoundingClientRect(), small = innerWidth <= 900;
-    const h = small ? stage.offsetHeight / 0.56 : stage.offsetHeight;
+    settledTop = null;
+    const b = body.getBoundingClientRect(), t = talk.getBoundingClientRect(), s = slot.getBoundingClientRect();
+    const small = !!getComputedStyle(body).getPropertyValue('--stage-height');
+    const stacked = getComputedStyle(body).display === 'block';
+    const h = small ? t.height : stage.offsetHeight;
+    layoutTags(small);
     m = {
-      h, small,
+      h, small, stacked, stageH: stage.offsetHeight,
+      tagSpace: Math.max(0, (stage.clientWidth - phone.offsetWidth) / 2 - 8),
       two: steps[1].getBoundingClientRect().top - b.top, five: steps[4].getBoundingClientRect().top - b.top,
       w: phone.offsetWidth, ph: phone.offsetHeight, x: phone.offsetLeft, y: phone.offsetTop,
       slotX: talk.offsetLeft + s.left - t.left, slotY: talk.offsetTop + s.top - t.top, slotW: s.width,
@@ -1403,16 +800,25 @@ function initFeatures() {
   let load = 0, flood = 0, dock = 0, last = 0, edit = 0, docked = false, playing = false, visible = false;
   function move(time) {
     const top = body.getBoundingClientRect().top, { h, small } = m;
+    // Once the scroll animation settles only the video and its captions need updates.
+    if (top === settledTop) { last = time; return; }
     const ease = calm || !last ? 1 : 1 - Math.exp(-Math.min(200, time - last) / 90);
     last = time;
-    const follow = (v, to) => (Math.abs(to - v) < 0.0005 ? to : v + (to - v) * ease);
+    settledTop = top;
+    const follow = (v, to) => {
+      if (ease === 1 || Math.abs(to - v) < 0.0005) return to;
+      settledTop = null;
+      return v + (to - v) * ease;
+    };
     const two = top + m.two, five = top + m.five;
-    load = follow(load, span(-top, -0.55 * h, 0.1 * h));
-    flood = follow(flood, small ? span(-two, -0.84 * h, -0.3 * h) : span(-two, -0.62 * h, 0.08 * h));
-    dock = follow(dock, span(-five, -0.85 * h, -0.1 * h));
+    load = follow(load, span(-top, -0.55 * h, small ? 0 : 0.1 * h));
+    flood = follow(flood, m.stacked ? span(-two, -0.84 * h, -0.3 * h) : span(-two, -0.62 * h, 0.08 * h));
+    // Let the final project card clear the preview before bringing in the chat.
+    const dockStart = m.stacked ? m.stageH : small ? 0.35 * h : 0.85 * h;
+    dock = follow(dock, span(-five, -dockStart, (small ? -0.04 : -0.1) * h));
 
     // the upload: from blurred to sharp (two ready-made blurred pictures over the clip), the ring fills, then the tick
-    const lift = span(-two, (small ? -1 : -0.82) * h, (small ? -0.86 : -0.66) * h), percent = Math.round(load * 100);
+    const lift = span(-two, (m.stacked ? -0.98 : -0.82) * h, (m.stacked ? -0.86 : -0.66) * h), percent = Math.round(load * 100);
     blurs[1].style.opacity = 1 - span(load, 0, 0.6);
     blurs[0].style.opacity = 1 - span(load, 0.45, 1);
     up.style.opacity = 1 - lift;
@@ -1433,10 +839,13 @@ function initFeatures() {
     capBox.style.opacity = edit;
     progress.parentNode.style.opacity = lift * (1 - span(dock, 0, 0.15));
     tagEls.forEach((el, k) => {
-      const u = calm ? 0 : span(flood, k * 0.045, k * 0.045 + 0.595), [, , x, y] = TAGS[k];
+      const start = k * 0.405 / (activeTags.length - 1);
+      const u = calm ? 0 : span(flood, start, start + 0.595), [, , x, y] = activeTags[k];
       if (u <= 0 || u >= 1) { el.style.visibility = 'hidden'; return; }
       const come = out(span(u, 0, 0.42)), go = soft(span(u, 0.55, 1)), side = x < 50 ? -1 : 1;
-      const dx = side * m.w * 0.22 * (1 - come) + (50 - x) / 100 * m.w * 0.62 * go;
+      const dx = small
+        ? side * (Math.min(m.tagSpace - 54, 16) - go * m.w * 0.27)
+        : side * m.w * 0.22 * (1 - come) + (50 - x) / 100 * m.w * 0.62 * go;
       const dy = m.ph * (0.09 * (1 - come) + (50 - y) / 100 * 0.35 * go) - m.ph * 0.03 * u;
       el.style.visibility = 'visible';
       el.style.opacity = Math.min(span(u, 0, 0.2), 1 - span(u, 0.82, 1));
@@ -1444,15 +853,16 @@ function initFeatures() {
     });
 
     // the chat comes up with the page like any other section, and the clip glides into its player on the way
-    const y = Math.max(m.over, five), k = soft(dock), near = five < h * 1.05;
+    const y = small ? 0 : Math.max(m.over, five), k = soft(dock), near = five < h * 1.05;
     body.classList.toggle('is-flying', near);
     docked = dock > 0.6;
     screen.classList.toggle('is-docked', docked);
     if (near) {
-      const shown = span(dock, 0.55, 0.95);
+      const shown = span(dock, small ? 0.76 : 0.55, 0.95);
+      talk.style.opacity = small ? span(dock, 0.15, 0.8) : '';
       talk.style.transform = `translateY(${y}px)`;
       title.style.opacity = shown;
-      title.style.transform = `translateY(${(1 - out(shown)) * 28}px)`;
+      title.style.transform = small ? '' : `translateY(${(1 - out(shown)) * 28}px)`;
     }
     const size = (0.95 + 0.05 * out(load)) * (1 - k) + (m.slotW / m.w) * k;      // it also grows the last bit while it uploads
     const inset = 0.05 * (1 - out(load)) * (1 - k) / 2;
@@ -1496,17 +906,31 @@ function initFeatures() {
     looks.forEach(b => b.setAttribute('aria-pressed', b === button));
   }));
 
+  // The clip is downloaded whole and played from memory: iPhones refuse a video that the server can't send in pieces, and Cloudflare doesn't.
+  function loadClip() {
+    const file = video.dataset.src;
+    if (!file) return;
+    delete video.dataset.src;
+    const use = src => { video.src = src; if (playing) video.play().catch(() => {}); };
+    fetch(file).then(r => (r.ok ? r.blob() : Promise.reject())).then(clip => use(URL.createObjectURL(clip)), () => use(file));
+  }
+
   let frame = 0;
   const loop = time => { move(time); draw(); frame = requestAnimationFrame(loop); };
   body.classList.add('is-live');
   measure();
-  new ResizeObserver(measure).observe(body);
+  const layout = new ResizeObserver(measure);
+  [body, stage, slot].forEach(element => layout.observe(element));
   document.fonts.ready.then(measure);
   new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frame);
     visible = entry.isIntersecting;
-    if (visible) { video.preload = 'auto'; last = 0; frame = requestAnimationFrame(loop); }
-    else video.pause();
+    if (visible) { loadClip(); last = 0; settledTop = null; frame = requestAnimationFrame(loop); }
+    else {
+      playing = false;
+      play.classList.remove('is-on');
+      video.pause();
+    }
   }).observe(body);
 }
 
@@ -1661,22 +1085,6 @@ function initSvgParallax() {
     });
   }
 
-  // Work section background — drifts up as section scrolls
-  const workBck = document.querySelector('.vl-work-section-bck');
-  if (workBck) {
-    gsap.to(workBck, {
-      yPercent: -15,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.product-slider__wrap',
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 1.2
-      }
-    });
-  }
-
-
   // Numbers section background SVG
   const statsBck = document.querySelector('.vl-stats-bck');
   if (statsBck) {
@@ -1692,90 +1100,6 @@ function initSvgParallax() {
     });
   }
 
-}
-
-// ─── Magnifying glass pans over title + zoom effect ───────────────────────────
-function initGlassAnimation() {
-  if (typeof ScrollTrigger === 'undefined') return;
-  const glassSvg = document.querySelector('#vl-glass-svg');
-  const titleH2  = document.querySelector('.product-slider__title .h-l');
-  const titleDiv = document.querySelector('.product-slider__title');
-  const section  = document.querySelector('.product-slider__wrap');
-  if (!glassSvg || !titleH2 || !titleDiv || !section) return;
-
-
-  // Wrap every character in a span so we can colour them individually
-  function wrapChars(node) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const frag = document.createDocumentFragment();
-      for (const ch of node.textContent) {
-        if (ch === ' ') {
-          frag.appendChild(document.createTextNode(' '));
-        } else {
-          const s = document.createElement('span');
-          s.className = 'vl-char';
-          s.textContent = ch;
-          frag.appendChild(s);
-        }
-      }
-      node.parentNode.replaceChild(frag, node);
-    } else {
-      Array.from(node.childNodes).forEach(wrapChars);
-    }
-  }
-  wrapChars(titleH2);
-  const charSpans = Array.from(titleH2.querySelectorAll('.vl-char'));
-
-  const glassCenter = document.querySelector('#vl-glass-center');
-  const G_R_F = 403.5 / 1600;
-
-  function updateCharColors() {
-    const svgH = glassSvg.getBoundingClientRect().height;
-    const r    = svgH * G_R_F;
-    const cr   = glassCenter.getBoundingClientRect();
-    const gcx  = (cr.left + cr.right)  / 2;
-    const gcy  = (cr.top  + cr.bottom) / 2;
-
-    charSpans.forEach(span => {
-      const sr = span.getBoundingClientRect();
-      const cy = (sr.top + sr.bottom) / 2;
-      // Sample at 25%, 50%, 75% of the letter's width
-      const samples = [0.25, 0.5, 0.75].map(t => sr.left + sr.width * t);
-      const hits = samples.filter(x => Math.sqrt((x - gcx) ** 2 + (cy - gcy) ** 2) <= r).length;
-      span.style.color = hits >= 2 ? '#b91616' : '';
-    });
-  }
-
-  let anim, st;
-
-  const setup = () => {
-    const tr   = titleH2.getBoundingClientRect();
-    const svgH = glassSvg.getBoundingClientRect().height;
-    const svgW = svgH * (1350 / 1600);
-    const max  = Math.max(0, tr.width - svgW);
-
-    if (st)   st.kill();
-    if (anim) anim.kill();
-
-    gsap.set(glassSvg, { yPercent: -50, rotation: -20, x: 0 });
-    updateCharColors();
-
-    anim = gsap.fromTo(glassSvg,
-      { x: 0 },
-      { x: max, ease: 'sine.inOut', duration: 1, onUpdate: updateCharColors }
-    );
-
-    st = ScrollTrigger.create({
-      trigger:   section,
-      start:     'top 65%',
-      end:       'bottom 40%',
-      scrub:     2,
-      animation: anim
-    });
-  };
-
-  requestAnimationFrame(() => requestAnimationFrame(setup));
-  window.addEventListener('resize', setup);
 }
 
 // ─── Hero cloud parallax ──────────────────────────────────────────────────────
@@ -2033,53 +1357,13 @@ function initContactMonkey() {
 
 
 
-// ─── Work slider: square video corners on mobile ─────────────────────────────
-// <wistia-player> rounds its own chrome by 12px inside a shadow root, so no
-// page-level rule can reach it — the only way in is a <style> appended to that
-// shadow root once the element has upgraded.
-function initSquareVideoCorners() {
-  if (window.innerWidth > 768) return;
-
-  const players = document.querySelectorAll('.product-slider wistia-player');
-  if (!players.length) return;
-
-  // .w-vulcan-v2 is the full-size player surface and carries an INLINE 9px
-  // radius, which is what stayed visible at the top of each card after the
-  // first pass — the bottom corners were simply hidden under the dark
-  // .vlance-video-overlay gradient. !important in a shadow-root stylesheet
-  // still outranks an inline style, so this reaches it.
-  const CSS = '.w-chrome,.w-video-wrapper,.w-bottom-bar,.w-vulcan-v2,' +
-              'video,img,canvas{border-radius:0 !important}';
-  const inject = player => {
-    const root = player.shadowRoot;
-    if (!root) return false;                                  // not upgraded yet
-    if (root.querySelector('style[data-vl-square]')) return true;
-    const style = document.createElement('style');
-    style.setAttribute('data-vl-square', '');
-    style.textContent = CSS;
-    root.appendChild(style);
-    return true;
-  };
-
-  players.forEach(player => {
-    if (inject(player)) return;
-    // The player attaches its shadow root asynchronously once Wistia's script
-    // has loaded, so poll for a short window rather than giving up here.
-    let tries = 0;
-    const id = setInterval(() => {
-      if (inject(player) || ++tries > 40) clearInterval(id);
-    }, 250);
-  });
-}
-
-
-// ─── Contact: word-by-word entrance (no pin — plays once on scroll-in) ───────
+// ─── Contact: headline, button, then the big logo, moved by the scroll itself ───
 function initContactReveal() {
   const contact = document.querySelector('.vlance-contact-section');
   if (!contact || typeof ScrollTrigger === 'undefined') return;
 
   // Mobile shows the heading and buttons outright — no fade-in on scroll.
-  if (window.innerWidth <= 768) return;
+  if (window.innerWidth <= 768 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Two separate <h2> lines ("Stop editing." / "Start posting."), not one
   // <br>-joined heading — querySelectorAll so both get word-split and both
@@ -2096,26 +1380,21 @@ function initContactReveal() {
     wordEls.push(...heading.querySelectorAll('.vl-reveal-word'));
   });
   const buttons = Array.from(contact.querySelectorAll('.vlance-contact-icon-btn, .vlance-contact-btn'));
-  const clients = contact.querySelector('.vlance-contact-clients-wrap');
+  const letters = contact.querySelectorAll('.vl-end-mark span');
 
   gsap.set(wordEls, { opacity: 0, y: 60 });
-  if (clients) gsap.set(clients, { opacity: 0, y: 14 });
+  gsap.set(letters, { yPercent: 100 });
   gsap.set(buttons, { opacity: 0 });
 
+  // One timeline from the section coming in to the end of the page: faster scroll, faster entrance, and the order can't change.
   const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: contact,
-      start: 'top 75%',
-      toggleActions: 'play none none none',
-    }
+    defaults: { ease: 'power2.out' },
+    scrollTrigger: { trigger: contact, start: 'top 85%', end: 'bottom bottom', scrub: 0.25 }
   });
-
-  wordEls.forEach((word, i) => {
-    tl.to(word, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, i * 0.35);
-  });
-
-  tl.to(buttons, { opacity: 1, duration: 0.5, ease: 'power3.out', stagger: 0.1 }, '>-0.1');
-  if (clients) tl.to(clients, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, '>-0.15');
+  tl.to(wordEls, { opacity: 1, y: 0, duration: 0.18, stagger: 0.07 }, 0);
+  tl.to(buttons, { opacity: 1, duration: 0.12 }, 0.36);
+  tl.to(letters, { yPercent: 0, duration: 0.26, stagger: 0.035 }, 0.48);
+  tl.to({}, { duration: 0.03 });      // done a little before the very end of the page
 }
 
 
@@ -2157,59 +1436,6 @@ function initStarParallax() {
   });
 }
 
-
-// ─── Nav: 3 visible pills + ← → arrow navigation ─────────────────────────────
-function initNavScroll() {
-  const nav = document.querySelector('.product-slider__nav');
-  if (!nav || window.innerWidth > 768) return;
-
-  const buttons = Array.from(nav.querySelectorAll('[data-gsap-slider-control]'));
-  const n = buttons.length;
-  if (n < 2) return;
-
-  const mod = i => ((i % n) + n) % n;
-  let ai = Math.max(0, buttons.findIndex(b =>
-    b.getAttribute('data-gsap-slider-control-status') === 'active'));
-
-  // Build arrow row above the hidden nav
-  const row = document.createElement('div');
-  row.className = 'vl-nav-row';
-  nav.parentNode.insertBefore(row, nav);
-
-  function makeArrow(dir) {
-    const btn = document.createElement('button');
-    btn.className = 'vl-nav-arrow';
-    btn.setAttribute('aria-label', dir === 'prev' ? 'Previous' : 'Next');
-    btn.innerHTML = dir === 'prev'
-      ? '<svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M9 1L1 8l8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-      : '<svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M1 1l8 7-8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    return btn;
-  }
-
-  const prevBtn = makeArrow('prev');
-  const nextBtn = makeArrow('next');
-  row.appendChild(prevBtn);
-  row.appendChild(nextBtn);
-
-  prevBtn.addEventListener('click', () => {
-    ai = mod(ai - 1);
-    buttons[ai].click();
-  });
-
-  nextBtn.addEventListener('click', () => {
-    ai = mod(ai + 1);
-    buttons[ai].click();
-  });
-
-  // Keep ai in sync if slider changes via other means
-  new MutationObserver(() => {
-    const newAi = buttons.findIndex(b =>
-      b.getAttribute('data-gsap-slider-control-status') === 'active');
-    if (newAi >= 0) ai = newAi;
-  }).observe(nav, {
-    attributes: true, attributeFilter: ['data-gsap-slider-control-status'], subtree: true
-  });
-}
 
 // ─── Hero timeline panel: fill each lane with clips ──────────────────────────
 // Copied from the real editor's timeline: three lanes (overlay, zoom, captions), then the clip with its picture on top and its sound
@@ -2343,34 +1569,149 @@ function initScrollReveal() {
   });
 }
 
-// Reserve initial bandwidth for portraits. Start the player and the actual
-// embeds one screen ahead of the work section, including on #services visits.
-function initWorkVideos() {
-  const work = document.querySelector('#services');
-  if (!work) return;
-  const videos = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    videos.disconnect();
-    const ids = new Set(Array.from(work.querySelectorAll('wistia-player[media-id]'),
-      player => player.getAttribute('media-id')));
-    const player = document.createElement('script');
-    player.src = 'https://fast.wistia.com/player.js';
-    document.head.append(player);
-    for (const id of ids) {
-      const embed = document.createElement('script');
-      embed.type = 'module';
-      embed.src = `https://fast.wistia.com/embed/${id}.js`;
-      document.head.append(embed);
+// ─── Our work: a strip of videos with our own player ──────────────────────────
+// Nothing loads until someone presses play. The videos live in Cloudflare R2; on this computer they come from media/work.
+const WORK_VIDEOS = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'media/work/' : 'https://videos.vlanceagency.com/work/';
+function initWork() {
+  const strip = document.querySelector('.work-strip');
+  if (!strip) return;
+  const cards = [...strip.children], arrows = [...document.querySelectorAll('.work-arrows button')];
+
+  // the strip: arrows, and dragging with a mouse (touch and trackpads scroll it by themselves)
+  const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+  const mark = () => {
+    arrows[0].disabled = strip.scrollLeft < 8;
+    arrows[1].disabled = strip.scrollLeft > strip.scrollWidth - strip.clientWidth - 8;
+  };
+  arrows.forEach(b => b.addEventListener('click', () => {
+    const page = Math.max(1, Math.floor(strip.clientWidth / step()) - 1);
+    strip.scrollBy({ left: b.dataset.dir * page * step(), behavior: 'smooth' });
+  }));
+  strip.addEventListener('scroll', mark, { passive: true });
+  new ResizeObserver(mark).observe(strip);
+  let drag = null, dragged = false;
+  strip.addEventListener('pointerdown', e => {
+    dragged = false;
+    if (e.pointerType === 'mouse' && e.button === 0 && !e.target.closest('.pc-bar, .pc-big')) drag = { x: e.clientX, left: strip.scrollLeft };
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!dragged && Math.abs(dx) < 6) return;
+    dragged = true;
+    strip.classList.add('is-dragging');
+    strip.scrollLeft = drag.left - dx;
+  });
+  const drop = () => {
+    if (drag && dragged) {
+      strip.scrollTo({ left: Math.round(strip.scrollLeft / step()) * step(), behavior: 'smooth' });
+      setTimeout(() => strip.classList.remove('is-dragging'), 400);
     }
-    customElements.whenDefined('wistia-player').then(initSquareVideoCorners);
-  }, { rootMargin: `${window.innerHeight}px 0px` });
-  videos.observe(work);
+    drag = null;
+  };
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
+  strip.addEventListener('click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+
+  // The player: Cutly's own, copied from its website (Cutly AI Website/public/script.js, the example videos). Same markup, icons and behaviour.
+  // One thing differs: only one video holds its file at a time. A paused, half-loaded one keeps the shared connection full, and after three
+  // of them the next video never started. A video that is let go leaves its picture and its place behind.
+  const ico = (cls, d) => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const playerBar = `<button type="button" class="pc-big" aria-label="Play">${ico('', 'M9 6.5v11l9-5.500z')}</button><div class="pc-bar">
+    <input class="pc-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Move through the video">
+    <div class="pc-row">
+      <div class="pc-pill pc-pill-play"><button type="button" class="pc-play" aria-label="Play">${ico('i-play', 'M8 5.5v13a1 1 0 0 0 1.5.86l10.500-6.500a1 1 0 0 0 0-1.720L9.500 4.640A1 1 0 0 0 8 5.500z')}${ico('i-pause', 'M7.700 5h1.600a1.200 1.200 0 0 1 1.200 1.200v11.600A1.200 1.200 0 0 1 9.300 19H7.700a1.200 1.200 0 0 1-1.200-1.200V6.200A1.200 1.200 0 0 1 7.700 5zm7 0h1.600a1.200 1.200 0 0 1 1.200 1.200v11.600a1.200 1.200 0 0 1-1.200 1.200h-1.600a1.200 1.200 0 0 1-1.200-1.200V6.200A1.200 1.200 0 0 1 14.700 5z')}</button></div>
+      <div class="pc-pill pc-pill-time"><span class="pc-time">0:00 / 0:00</span></div>
+      <span class="pc-sp"></span>
+      <div class="pc-pill pc-pill-tools">
+        <input class="pc-vol" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+        <button type="button" class="pc-ib pc-mute" aria-label="Mute"><svg class="pc-spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="v-w1" d="M15.500 9.200a4 4 0 0 1 0 5.600"/><path class="v-w2" d="M18.200 6.800a7.500 7.500 0 0 1 0 10.400"/><path class="v-off" d="m15.500 9.500 5 5m0-5-5 5"/></svg></button>
+        <button type="button" class="pc-ib pc-full" aria-label="Full screen"><svg class="i-big" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.500 2.500h4v4M13.500 2.500l-4.500 4.500M6.500 13.500h-4v-4M2.500 13.500L7 9"/></svg><svg class="i-small" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.500 2.500 9.500 6.500M9.500 3.500v3h3M2.500 13.500l4-4M3.500 9.500h3v3"/></svg></button>
+      </div>
+    </div>
+  </div>`;
+  const videos = [];
+  cards.forEach(figure => {
+    const card = figure.querySelector('.product-card'), frame = figure.querySelector('.pc-frame');
+    frame.insertAdjacentHTML('beforeend', '<canvas hidden></canvas><video playsinline></video>' + playerBar);
+    const $c = sel => card.querySelector(sel);
+    const v = $c('video'), still = $c('canvas');
+    const seek = $c('.pc-seek'), vol = $c('.pc-vol'), time = $c('.pc-time');
+    const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    let left = 0, length = 0;      // where it was let go, and how long it is
+    v.addEventListener('loadedmetadata', () => {
+      if (v.videoWidth) card.style.setProperty('--ar', v.videoWidth / v.videoHeight);
+      if (left) v.currentTime = left;
+      length = v.duration;
+    });
+    const paint = () => {
+      const at = v.readyState ? v.currentTime : left;
+      const p = length ? at / length : 0;
+      seek.value = Math.round(p * 1000);
+      seek.style.setProperty('--p', p * 100 + '%');
+      card.classList.toggle('is-playing', !v.paused);
+      card.classList.toggle('is-muted', v.muted || !v.volume);
+      time.textContent = `${clock(at)} / ${clock(length)}`;
+      vol.value = v.muted ? 0 : Math.round(v.volume * 100);
+      vol.style.setProperty('--v', vol.value + '%');
+      $c('.pc-play').setAttribute('aria-label', v.paused ? 'Play' : 'Pause');
+      $c('.pc-mute').setAttribute('aria-label', v.muted ? 'Unmute' : 'Mute');
+    };
+    ['loadedmetadata', 'timeupdate', 'play', 'pause', 'ended', 'volumechange'].forEach(t => v.addEventListener(t, paint));
+    let rest = 0;
+    const settle = () => { clearTimeout(rest); if (v.paused) rest = setTimeout(() => card.classList.remove('is-active'), 3000); };
+    v.addEventListener('play', () => { clearTimeout(rest); card.classList.add('is-active'); });
+    ['pause', 'ended', 'seeking', 'volumechange'].forEach(t => v.addEventListener(t, settle));
+    paint();
+
+    const empty = () => { v.removeAttribute('src'); v.load(); paint(); settle(); };
+    v.letGo = () => {
+      if (!v.hasAttribute('src')) return;
+      if (v.readyState) left = v.currentTime;
+      if (v.readyState > 1) {
+        still.width = v.videoWidth;
+        still.height = v.videoHeight;
+        still.getContext('2d').drawImage(v, 0, 0);
+        still.hidden = false;
+      }
+      v.pause();
+      empty();
+    };
+    v.addEventListener('error', () => { if (v.hasAttribute('src')) empty(); });      // pressing play tries again
+    const toggle = () => {
+      if (!v.paused) { v.pause(); return; }
+      videos.forEach(o => { if (o !== v) o.letGo(); });      // one with sound at a time
+      if (!v.hasAttribute('src')) v.src = `${WORK_VIDEOS}${figure.dataset.video}.mp4`;
+      v.play().catch(() => {});
+    };
+    $c('.pc-play').addEventListener('click', toggle);
+    $c('.pc-big').addEventListener('click', toggle);
+    $c('.pc-mute').addEventListener('click', () => { v.muted = !v.muted; if (!v.muted && !v.volume) v.volume = 1; });
+    vol.addEventListener('input', () => { v.volume = vol.value / 100; v.muted = !v.volume; });
+    $c('.pc-full').addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (card.requestFullscreen) card.requestFullscreen();
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();   // iPhone: only the video itself can go full screen
+    });
+    seek.addEventListener('input', () => {
+      const to = seek.value / 1000 * length;
+      if (v.readyState) v.currentTime = to; else left = to;
+      paint();
+    });
+    // a tap on the picture plays or pauses; a drag of the row of cards does not
+    let x0 = 0;
+    v.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    v.addEventListener('click', e => { if (Math.abs(e.clientX - x0) < 6) toggle(); });
+    videos.push(v);
+  });
+  // slid or scrolled out of view: stop the sound
+  const gone = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !document.fullscreenElement) e.target.pause(); }));
+  videos.forEach(v => gone.observe(v));
 }
 
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 // This script runs at the end of the body, before deferred GSAP scripts.
 buildClientsWall();
-initWorkVideos();
 
 document.addEventListener('DOMContentLoaded', () => {
   const isMobile = window.innerWidth <= 768;
@@ -2379,25 +1720,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // loads — the creator count, the contact-section avatars,
   // and the FAQ accordion shouldn't depend on it.
   buildClientsCarousel();
-  buildContactClientCircles();
   buildHeroTimeline();
   initCreatorCount();
   initFaqAccordion();
-  initPricingPlans();
+  initPriceTiles();
+  initPricingDetails();
   initFeatures();
   initQuoteFaces();
+  initWork();
 
   initCSSMarquee();
-  initMuteButtons();
-  initAutoMute();
-  if (typeof gsap !== 'undefined' && typeof Draggable !== 'undefined') {
-    gsap.registerPlugin(Draggable, InertiaPlugin, ScrollTrigger);
+  if (typeof gsap !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ limitCallbacks: true, syncInterval: 40 });
-    initOsmoSlider();
-    initNavScroll(); // must run after initOsmoSlider so slider listeners attach first
     initHeroDesc();
     initSvgParallax();
-    initGlassAnimation();
     initClouds();
     initMonkey();
     initContactMonkey();
@@ -2413,7 +1750,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeroEntrance();
     initScrollReveal();
     if (!isMobile) {
-      initServiceAnimations();
       initStatsAnimations();
     }
   }
@@ -2474,6 +1810,39 @@ function buildClientsWall() {
   let lastX, lastMove, lastFrame = 0, request = 0;
   let view = tunnelCSS(stage, portraits);
 
+  // The photos are drawn, not elements, so the photo under the mouse is worked out from the edges it was last drawn with.
+  // Its creator's TikTok shows in the photo's bottom corner, and a click opens it.
+  const edges = [];
+  let mouse = null, hovered = -1, press = null;
+  const tag = document.createElement('div');
+  tag.className = 'vl-wall__tag';
+  tag.setAttribute('aria-hidden', 'true');
+  tag.innerHTML = '<svg viewBox="0 0 24 24"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1-2.59-2.59c0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.65 0 3.33 2.76 5.69 5.69 5.69 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg><span></span>';
+  wall.append(tag);
+  function photoAt(clientX, clientY) {
+    const box = stage.getBoundingClientRect();
+    const x = (clientX - box.left) / width - 0.5, y = Math.abs(clientY - box.top - height / 2) / width;
+    return edges.findIndex(e => e && x >= e.l.x && x <= e.r.x && y <= (e.l.h + (e.r.h - e.l.h) * (x - e.l.x) / (e.r.x - e.l.x)) / 2);
+  }
+  function showTag() {
+    const i = mouse && pointer === null ? photoAt(mouse.x, mouse.y) : -1;
+    if (i !== hovered) {
+      hovered = i;
+      stage.classList.toggle('is-link', i >= 0);
+      tag.classList.toggle('is-on', i >= 0);
+      if (i >= 0) tag.lastChild.textContent = ordered[i].handle;
+    }
+    if (i < 0) return;
+    const { l, r } = edges[i], w = tag.offsetWidth, gap = 8;
+    const from = (l.x + 0.5) * width, to = (r.x + 0.5) * width;
+    // in the left corner; a photo narrower than the name gets it in its middle
+    let x = to - from >= w + 2 * gap ? Math.max(from, 0) + gap : (from + to - w) / 2;
+    x = Math.max(gap, Math.min(width - w - gap, x));
+    const bottom = at => (l.h + (r.h - l.h) * Math.max(0, Math.min(1, (at - from) / (to - from)))) * width / 2;
+    const y = height / 2 + Math.min(bottom(x), bottom(x + w)) - tag.offsetHeight - gap;
+    tag.style.transform = `translate(${x}px, ${Math.min(y, height - tag.offsetHeight - gap)}px)`;
+  }
+
   function invalidate() {
     if (!request) request = requestAnimationFrame(frame);
   }
@@ -2481,7 +1850,8 @@ function buildClientsWall() {
   function resize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
-    zoom = Math.max(1, Math.min(2.05, 810 / width));
+    // Keep faces recognizable on narrow screens, easing back to the full wall on tablets.
+    zoom = Math.max(1, Math.min(3.4, 1250 / width, 1 + (810 - width) / 160));
     step = Math.max(52, width * zoom * 0.068);
     view.resize(width, height, zoom);
     invalidate();
@@ -2496,7 +1866,8 @@ function buildClientsWall() {
     const dt = lastFrame ? Math.min(0.064, (now - lastFrame) / 1000) : 1 / 60;
     lastFrame = now;
     // Limit how quickly the nearest faces pass on wide screens.
-    const cruise = motion.matches ? 0 : Math.min(0.13, 182 / width);
+    const cruise = motion.matches || hovered >= 0 ? 0 :      // it waits while someone is on a photo
+       Math.min(0.13, 182 / width);
     if (pointer !== null) {
       // A held pointer should let the fold relax before release.
       if (now - lastMove > 55) velocity *= Math.exp(-dt * 20);
@@ -2528,6 +1899,7 @@ function buildClientsWall() {
     for (let i = 0; i < length; i++) {
       const offset = i + position;
       const t = offset - Math.round(offset / length) * length;
+      edges[i] = null;
       if (Math.abs(t) > 8.5) { view.hide(i); continue; }
 
       // Fast travel turns the trailing panels edge-on, opening seams on
@@ -2538,8 +1910,10 @@ function buildClientsWall() {
       const right = tunnelEdge(t + half, zoom);
       if (left.x >= 0.5 || right.x <= -0.5) { view.hide(i); continue; }
       view.place(i, left, right);
+      edges[i] = { l: left, r: right };
     }
     view.draw();
+    showTag();
   }
 
   motion.addEventListener('change', () => {
@@ -2549,6 +1923,7 @@ function buildClientsWall() {
 
   stage.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0 || pointer !== null) return;
+    press = { x: e.clientX, y: e.clientY, photo: photoAt(e.clientX, e.clientY) };
     pointer = e.pointerId;
     lastX = e.clientX;
     lastMove = e.timeStamp;
@@ -2557,7 +1932,14 @@ function buildClientsWall() {
     stage.classList.add('is-drag');
     invalidate();
   });
+  stage.addEventListener('click', e => {
+    const client = press && ordered[press.photo];
+    if (client && client.url && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 6) window.open(client.url.split('?')[0], '_blank', 'noopener');
+    press = null;
+  });
+  stage.addEventListener('pointerleave', () => { mouse = null; invalidate(); });
   stage.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') { mouse = { x: e.clientX, y: e.clientY }; invalidate(); }
     if (pointer !== e.pointerId) return;
     const delta = (e.clientX - lastX) / step;
     const dt = Math.max(0.008, (e.timeStamp - lastMove) / 1000);
