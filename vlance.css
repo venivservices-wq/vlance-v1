@@ -1710,6 +1710,8 @@ em.vl-ht-line { font-style: italic; }
 .vl-faq-answer > div { min-height: 0; overflow: hidden; }
 .vl-faq-answer p { margin: 0; padding: 0 1.6rem 1rem; max-width: 62ch; font: 400 1.0625rem/1.55 var(--font-display); letter-spacing: -0.01em; color: var(--fg-dim); }
 .vl-faq-answer p:last-child { padding-bottom: 1.6rem; }
+.vl-faq-list { margin: -0.4rem 1.6rem 1.6rem; padding-left: 1.15em; list-style: disc; font: 400 1.0625rem/1.5 var(--font-display); letter-spacing: -0.01em; color: var(--fg-dim); }
+.vl-faq-list li { margin-top: 0.3rem; }
 .vl-plan-days {
   display: grid;
   grid-template-columns: max-content max-content;
@@ -1740,6 +1742,7 @@ em.vl-ht-line { font-style: italic; }
   .vl-faq-icon { width: 2.25rem; height: 2.25rem; }
   .vl-faq-answer p { padding-inline: 1.125rem; font-size: 1rem; overflow-wrap: anywhere; }
   .vl-faq-answer p:last-child { padding-bottom: 1.25rem; }
+  .vl-faq-list { margin-inline: 1.125rem; margin-bottom: 1.25rem; font-size: 1rem; }
   .vl-plan-days { margin-inline: 1.125rem; font-size: 1rem; }
 }
 
