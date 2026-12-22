@@ -53,11 +53,19 @@ if (siteMenu && siteHero) {
   }
   window.addEventListener('scroll', markSection, { passive: true });
   window.addEventListener('resize', markSection);
-  new IntersectionObserver(([entry]) => {
-    siteMenu.hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
+  // On phones it waits until "How it works" is over too, so the clip and its options get the whole screen.
+  const phoneLayout = matchMedia('(max-width: 900px), (max-width: 960px) and (max-height: 560px)');
+  const siteFeatures = document.querySelector('#features');
+  const placeMenu = () => {
+    const above = phoneLayout.matches && siteFeatures ? siteFeatures : siteHero;
+    siteMenu.hidden = above.getBoundingClientRect().bottom > 2;      // 2px of slack: "How it works" stops exactly where the hero ends
     if (siteMenu.hidden) closeMenu();
     else markSection();
-  }, { rootMargin: '-2px 0px 0px' }).observe(siteHero);      // 2px of slack: "How it works" stops exactly where the hero ends
+  };
+  const menuWatch = new IntersectionObserver(placeMenu, { rootMargin: '-2px 0px 0px' });
+  menuWatch.observe(siteHero);
+  if (siteFeatures) menuWatch.observe(siteFeatures);
+  phoneLayout.addEventListener('change', placeMenu);
 }
 
 // ─── Smooth scroll (anchor links) ─────────────────────────────────────────────
@@ -568,14 +576,38 @@ function initPricingDetails() {
   const details = document.querySelector('.vl-details');
   if (!details) return;
   const toggle = details.querySelector('.vl-details-toggle'), body = details.querySelector('.vl-details-body');
+  const planHeaders = body.querySelectorAll(':is(.vl-table--plans, .vl-table--included) thead');
+  const mobile = window.matchMedia('(max-width: 768px)');
+  let scrollFrame = 0;
+
+  // Only cover the space above a header once it has moved down over its own rows.
+  function updatePlanHeaders() {
+    scrollFrame = 0;
+    const openOnMobile = mobile.matches && details.classList.contains('is-open');
+    for (const header of planHeaders) {
+      const pinned = openOnMobile &&
+        header.getBoundingClientRect().top > header.parentElement.getBoundingClientRect().top + 0.5;
+      header.classList.toggle('is-pinned', pinned);
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (mobile.matches && details.classList.contains('is-open') && !scrollFrame) {
+      scrollFrame = requestAnimationFrame(updatePlanHeaders);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', updatePlanHeaders);
   toggle.addEventListener('click', () => {
     const open = details.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.firstChild.textContent = open ? 'Hide full details' : 'See full details';
+    updatePlanHeaders();
   });
   // everything below has moved, so the scroll animations there measure again
   body.addEventListener('transitionend', e => {
-    if (e.target === body && e.propertyName === 'grid-template-rows' && typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+    if (e.target !== body || e.propertyName !== 'grid-template-rows') return;
+    updatePlanHeaders();
+    if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
   });
 }
 
