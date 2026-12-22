@@ -623,7 +623,7 @@ a { color: inherit; }
   color: var(--fg);
   font-size: clamp(4rem, min(8.4vw, 16svh), 10rem);
 }
-.vl-ht-line { display: block; }
+.vl-ht-line { display: block; text-wrap: balance; }
 em.vl-ht-line { font-style: italic; }
 
 .vl-hero-pill {
@@ -744,7 +744,7 @@ em.vl-ht-line { font-style: italic; }
   .vl-hero-card--2 { top: 4.25rem; right: -0.5rem; }      /* lower than the Log in button */
   .vl-hero-card--3 { top: 2.25rem; bottom: auto; left: -0.5rem; --rot: -7deg; }
   .vl-hero-card--1, .vl-hero-card--4 { display: none; }
-  .vl-hero-heading { font-size: min(11.6vw, (100vw - 3.5rem) / 7.3, 4rem); }
+  .vl-hero-heading { font-size: min(11.6vw, (100vw - 3.5rem) / 7.95, 4rem); }
   .vl-hero-sub { font-size: 1rem; max-width: 22em; }
   .vl-hero-cta { gap: 0.5rem; }
   .vl-hero-cta .btn { font-size: clamp(0.85rem, 3.7vw, 1rem); padding-inline: 0.95em; gap: 0.4em; }
